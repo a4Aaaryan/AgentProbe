@@ -34,3 +34,11 @@
 - Restricted JSON-path state branches reveal only the selected current turn.
 - Validation: 35 offline tests passed, including all pre-dispatch failures,
   cancelled delays, lost-response retry deduplication and multiple operations.
+
+## Stage 4
+
+- HTTPX Chat Completions-compatible adapter with tool dispatch/history, prompt
+  variants, usage/pricing, conservative budget reservations and request limits.
+- Explicit opt-in, pricing and budget required; credentials/reasoning not persisted.
+- Validation: 42 offline tests passed using mock HTTP only. No live paid calls.
+- Provider compatibility and budget-estimate assumptions documented separately.
