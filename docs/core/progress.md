@@ -17,3 +17,12 @@
 - Reference, scripted, deliberately defective and extensible external adapters.
 - Validation: 19 offline tests passed, including isolation, rollback, replay,
   cancellation, invalid stock and bool-as-quantity rejection.
+
+## Stage 2
+
+- Async run_case, bounded batch concurrency/repeats, fresh adapters/environments,
+  effective case/run budgets, timeouts and failure classification.
+- Monotonic correlated events and committed mutation snapshots; injectable clock.
+- Complete RunRecord SQLite indexing and atomic replayable JSONL exports.
+- Validation: 25 offline tests passed, including partial timeout traces, write
+  preservation on budget exhaustion, concurrent isolation and privacy sentinels.
