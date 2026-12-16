@@ -6,6 +6,8 @@ import uuid
 from collections.abc import Callable
 
 from agentprobe.adapters.base import AgentAdapter, AgentContext
+from agentprobe.chaos import FaultController
+from agentprobe.chaos.paths import matches
 from agentprobe.contracts import ErrorInfo, RunConfig, RunRecord, TokenUsage
 from agentprobe.environments import RetailEnvironment
 from agentprobe.environments.retail import canonical
@@ -88,6 +90,8 @@ async def _run_case(case, adapter, config, *, clock=None):
     failure = None
     status = "completed"
     tool_lock = asyncio.Lock()
+    faults = FaultController(case.fault_schedule + config.faults.schedule,
+                             config.faults.random_seed if config.faults.random_seed is not None else config.seed)
 
     async def call_tool(name, arguments):
         nonlocal tool_count
@@ -96,7 +100,7 @@ async def _run_case(case, adapter, config, *, clock=None):
                 runtime.failure = BudgetExceeded("tool_call_limit")
                 raise runtime.failure
             tool_count += 1
-            signature = canonical([name, arguments])
+            signature = canonical([recorder.turn_index, name, arguments])
             attempt = attempts.get(signature, 0)
             invocation = f"{run_id}:inv:{tool_count}"
             if attempt:
@@ -111,7 +115,18 @@ async def _run_case(case, adapter, config, *, clock=None):
                               tool_name=name, state_before=before, state_after=after, status="succeeded")
 
             try:
-                result = env.execute(name, arguments, committed)
+                spec = faults.select(name, tool_count, recorder.turn_index, recorder.operation_id)
+
+                def record_fault(spec):
+                    recorder.emit("fault_injected", invocation_id=invocation,
+                                  parent_event_id=start.event_id, tool_name=name,
+                                  metadata={"fault_id": spec.fault_id, "kind": spec.kind.value})
+
+                result = await faults.invoke(spec, lambda: env.execute(name, arguments, committed), record_fault)
+            except asyncio.CancelledError:
+                recorder.emit("tool_end", invocation_id=invocation, parent_event_id=start.event_id,
+                              tool_name=name, arguments=arguments, status="cancelled")
+                raise
             except Exception as exc:
                 recorder.emit("tool_end", invocation_id=invocation, parent_event_id=start.event_id,
                               tool_name=name, arguments=arguments, status="failed",
@@ -142,6 +157,10 @@ async def _run_case(case, adapter, config, *, clock=None):
                 raise BudgetExceeded("turn_limit")
             recorder.turn_index, recorder.operation_id = index, turn.operation_id
             text = turn.user_text
+            for branch in turn.branches:
+                if matches(env.snapshot(), branch.when):
+                    text = branch.user_text
+                    break
             recorder.emit("user_message", result={"text": text})
             history.append({"role": "user", "content": text})
             context = AgentContext(text, tuple(copy.deepcopy(history)),

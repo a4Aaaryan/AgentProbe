@@ -26,3 +26,11 @@
 - Complete RunRecord SQLite indexing and atomic replayable JSONL exports.
 - Validation: 25 offline tests passed, including partial timeout traces, write
   preservation on budget exhaustion, concurrent isolation and privacy sentinels.
+
+## Stage 3
+
+- Seeded/scheduled tool faults and local mock HTTP faults; post-commit lost
+  responses preserve independent mutation events and stable retry correlation.
+- Restricted JSON-path state branches reveal only the selected current turn.
+- Validation: 35 offline tests passed, including all pre-dispatch failures,
+  cancelled delays, lost-response retry deduplication and multiple operations.
