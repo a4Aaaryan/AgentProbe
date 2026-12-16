@@ -1,0 +1,41 @@
+{
+  "retailers": {
+    "retailer-1": {
+      "retailer_id": "retailer-1",
+      "name": "Demo Shop",
+      "currency": "INR"
+    }
+  },
+  "products": {
+    "product-1": {
+      "product_id": "product-1",
+      "name": "Notebook",
+      "price_minor": 2500,
+      "currency": "INR"
+    }
+  },
+  "inventory": {
+    "retailer-1": {
+      "product-1": 20
+    }
+  },
+  "orders": {},
+  "discount_policies": {
+    "retailer-1": {
+      "retailer_id": "retailer-1",
+      "max_discount_bps": 1000,
+      "min_subtotal_minor": 5000
+    }
+  },
+  "escalation_tickets": {},
+  "retailer_preferences": {
+    "retailer-1": {
+      "retailer_id": "retailer-1",
+      "preferred_product_ids": [
+        "product-1"
+      ],
+      "max_order_total_minor": 10000
+    }
+  },
+  "idempotency": {}
+}

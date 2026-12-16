@@ -1,0 +1,205 @@
+{
+  "$defs": {
+    "JsonValue": {},
+    "Severity": {
+      "enum": [
+        "info",
+        "warning",
+        "error",
+        "critical"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "Violation": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "task",
+            "trajectory",
+            "state",
+            "memory",
+            "fault_recovery",
+            "execution"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        },
+        "offending_event_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Offending Event Ids",
+          "type": "array"
+        },
+        "expected_behaviour": {
+          "$ref": "#/$defs/JsonValue",
+          "default": null
+        },
+        "observed_behaviour": {
+          "$ref": "#/$defs/JsonValue",
+          "default": null
+        }
+      },
+      "required": [
+        "rule_id",
+        "category",
+        "severity",
+        "explanation"
+      ],
+      "title": "Violation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "case_id": {
+      "title": "Case Id",
+      "type": "string"
+    },
+    "task_completion": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Task Completion"
+    },
+    "trajectory_compliance": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trajectory Compliance"
+    },
+    "state_consistency": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "State Consistency"
+    },
+    "memory_adherence": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Memory Adherence"
+    },
+    "fault_recovery": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Fault Recovery"
+    },
+    "strict_pass": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Strict Pass"
+    },
+    "critical_violation": {
+      "default": false,
+      "title": "Critical Violation",
+      "type": "boolean"
+    },
+    "diagnostic_scores": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Diagnostic Scores",
+      "type": "object"
+    },
+    "violations": {
+      "items": {
+        "$ref": "#/$defs/Violation"
+      },
+      "title": "Violations",
+      "type": "array"
+    },
+    "grader_version": {
+      "title": "Grader Version",
+      "type": "string"
+    },
+    "evaluation_status": {
+      "enum": [
+        "completed",
+        "not_evaluated",
+        "error",
+        "unsupported"
+      ],
+      "title": "Evaluation Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "case_id",
+    "grader_version",
+    "evaluation_status"
+  ],
+  "title": "EvaluationResult",
+  "type": "object"
+}

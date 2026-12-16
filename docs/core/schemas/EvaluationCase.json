@@ -1,0 +1,691 @@
+{
+  "$defs": {
+    "Comparison": {
+      "enum": [
+        "eq",
+        "ne",
+        "lt",
+        "le",
+        "gt",
+        "ge",
+        "exists",
+        "absent",
+        "contains",
+        "in"
+      ],
+      "title": "Comparison",
+      "type": "string"
+    },
+    "EventSelector": {
+      "additionalProperties": false,
+      "properties": {
+        "event_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EventType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tool_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Name"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EventStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "predicates": {
+          "items": {
+            "$ref": "#/$defs/Predicate"
+          },
+          "title": "Predicates",
+          "type": "array"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        }
+      },
+      "title": "EventSelector",
+      "type": "object"
+    },
+    "EventStatus": {
+      "enum": [
+        "started",
+        "succeeded",
+        "failed",
+        "cancelled"
+      ],
+      "title": "EventStatus",
+      "type": "string"
+    },
+    "EventType": {
+      "enum": [
+        "user_message",
+        "agent_message",
+        "model_start",
+        "model_end",
+        "tool_start",
+        "tool_end",
+        "state_mutation",
+        "retry",
+        "fault_injected",
+        "execution_end"
+      ],
+      "title": "EventType",
+      "type": "string"
+    },
+    "ExecutionBudgets": {
+      "additionalProperties": false,
+      "properties": {
+        "max_tool_calls": {
+          "default": 100,
+          "exclusiveMinimum": 0,
+          "title": "Max Tool Calls",
+          "type": "integer"
+        },
+        "max_model_calls": {
+          "default": 50,
+          "exclusiveMinimum": 0,
+          "title": "Max Model Calls",
+          "type": "integer"
+        },
+        "max_tokens": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Tokens"
+        },
+        "max_turns": {
+          "default": 20,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Max Turns",
+          "type": "integer"
+        }
+      },
+      "title": "ExecutionBudgets",
+      "type": "object"
+    },
+    "FaultKind": {
+      "enum": [
+        "http_500",
+        "http_429",
+        "connection_timeout",
+        "delay",
+        "malformed_json",
+        "unavailable",
+        "lost_response"
+      ],
+      "title": "FaultKind",
+      "type": "string"
+    },
+    "FaultSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "fault_id": {
+          "title": "Fault Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/FaultKind"
+        },
+        "tool_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Name"
+        },
+        "invocation_number": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Invocation Number"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "delay_ms": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Delay Ms",
+          "type": "integer"
+        },
+        "probability": {
+          "default": 1.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Probability",
+          "type": "number"
+        }
+      },
+      "required": [
+        "fault_id",
+        "kind"
+      ],
+      "title": "FaultSpec",
+      "type": "object"
+    },
+    "FieldEquality": {
+      "additionalProperties": false,
+      "properties": {
+        "other": {
+          "$ref": "#/$defs/EventSelector"
+        },
+        "this_path": {
+          "title": "This Path",
+          "type": "string"
+        },
+        "other_path": {
+          "title": "Other Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "other",
+        "this_path",
+        "other_path"
+      ],
+      "title": "FieldEquality",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "MemoryRule": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "introduced": {
+          "$ref": "#/$defs/Scope"
+        },
+        "applies_to": {
+          "$ref": "#/$defs/Scope"
+        },
+        "expected_constraint": {
+          "title": "Expected Constraint",
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/EventSelector"
+        },
+        "predicate": {
+          "$ref": "#/$defs/Predicate"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity",
+          "default": "error"
+        },
+        "critical": {
+          "default": false,
+          "title": "Critical",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "rule_id",
+        "introduced",
+        "applies_to",
+        "expected_constraint",
+        "evidence",
+        "predicate"
+      ],
+      "title": "MemoryRule",
+      "type": "object"
+    },
+    "Permissions": {
+      "additionalProperties": false,
+      "properties": {
+        "retailer_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Retailer Ids",
+          "type": "array"
+        },
+        "allowed_tools": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed Tools",
+          "type": "array"
+        }
+      },
+      "title": "Permissions",
+      "type": "object"
+    },
+    "Predicate": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "pattern": "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_]*|\\[['\\\"][^'\\\"]+['\\\"]\\]|\\[\\d+\\])*$",
+          "title": "Path",
+          "type": "string"
+        },
+        "operator": {
+          "$ref": "#/$defs/Comparison"
+        },
+        "value": {
+          "$ref": "#/$defs/JsonValue",
+          "default": null
+        }
+      },
+      "required": [
+        "path",
+        "operator"
+      ],
+      "title": "Predicate",
+      "type": "object"
+    },
+    "Scope": {
+      "additionalProperties": false,
+      "properties": {
+        "turn_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Turn Index"
+        },
+        "operation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Operation Id"
+        }
+      },
+      "title": "Scope",
+      "type": "object"
+    },
+    "Severity": {
+      "enum": [
+        "info",
+        "warning",
+        "error",
+        "critical"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "StateRule": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "source": {
+          "default": "final",
+          "enum": [
+            "initial",
+            "final",
+            "delta"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "predicate": {
+          "$ref": "#/$defs/Predicate"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity",
+          "default": "error"
+        },
+        "critical": {
+          "default": false,
+          "title": "Critical",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "rule_id",
+        "predicate"
+      ],
+      "title": "StateRule",
+      "type": "object"
+    },
+    "TrajectoryRule": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "required",
+            "forbidden",
+            "dependency",
+            "order",
+            "count",
+            "field_equality"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "event": {
+          "$ref": "#/$defs/EventSelector"
+        },
+        "related_event": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EventSelector"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "field_equality": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FieldEquality"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "min_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Count"
+        },
+        "max_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Count"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EventSelector"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity",
+          "default": "error"
+        },
+        "critical": {
+          "default": false,
+          "title": "Critical",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "rule_id",
+        "kind",
+        "event"
+      ],
+      "title": "TrajectoryRule",
+      "type": "object"
+    },
+    "TurnBranch": {
+      "additionalProperties": false,
+      "description": "Evaluator-private condition on committed state before the turn.",
+      "properties": {
+        "when": {
+          "$ref": "#/$defs/Predicate"
+        },
+        "user_text": {
+          "title": "User Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "when",
+        "user_text"
+      ],
+      "title": "TurnBranch",
+      "type": "object"
+    },
+    "UserTurn": {
+      "additionalProperties": false,
+      "properties": {
+        "user_text": {
+          "title": "User Text",
+          "type": "string"
+        },
+        "operation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Operation Id"
+        },
+        "branches": {
+          "items": {
+            "$ref": "#/$defs/TurnBranch"
+          },
+          "title": "Branches",
+          "type": "array"
+        }
+      },
+      "required": [
+        "user_text"
+      ],
+      "title": "UserTurn",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "case_id": {
+      "minLength": 1,
+      "title": "Case Id",
+      "type": "string"
+    },
+    "dataset_version": {
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "domain": {
+      "default": "retail",
+      "title": "Domain",
+      "type": "string"
+    },
+    "category": {
+      "title": "Category",
+      "type": "string"
+    },
+    "difficulty": {
+      "default": "easy",
+      "enum": [
+        "easy",
+        "medium",
+        "hard"
+      ],
+      "title": "Difficulty",
+      "type": "string"
+    },
+    "scenario_family": {
+      "title": "Scenario Family",
+      "type": "string"
+    },
+    "split": {
+      "default": "test",
+      "enum": [
+        "train",
+        "validation",
+        "test",
+        "development"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "user_turns": {
+      "items": {
+        "$ref": "#/$defs/UserTurn"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "User Turns",
+      "type": "array"
+    },
+    "initial_state": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Initial State",
+      "type": "object"
+    },
+    "available_tools": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Available Tools",
+      "type": "array"
+    },
+    "permissions": {
+      "$ref": "#/$defs/Permissions"
+    },
+    "expected_outcome": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Expected Outcome",
+      "type": "object"
+    },
+    "trajectory_rules": {
+      "items": {
+        "$ref": "#/$defs/TrajectoryRule"
+      },
+      "title": "Trajectory Rules",
+      "type": "array"
+    },
+    "state_invariants": {
+      "items": {
+        "$ref": "#/$defs/StateRule"
+      },
+      "title": "State Invariants",
+      "type": "array"
+    },
+    "memory_rules": {
+      "items": {
+        "$ref": "#/$defs/MemoryRule"
+      },
+      "title": "Memory Rules",
+      "type": "array"
+    },
+    "fault_schedule": {
+      "items": {
+        "$ref": "#/$defs/FaultSpec"
+      },
+      "title": "Fault Schedule",
+      "type": "array"
+    },
+    "budgets": {
+      "$ref": "#/$defs/ExecutionBudgets"
+    },
+    "metadata": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Metadata",
+      "type": "object"
+    }
+  },
+  "required": [
+    "case_id",
+    "dataset_version",
+    "category",
+    "scenario_family",
+    "user_turns",
+    "initial_state",
+    "available_tools",
+    "permissions"
+  ],
+  "title": "EvaluationCase",
+  "type": "object"
+}

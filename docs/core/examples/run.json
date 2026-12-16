@@ -1,0 +1,261 @@
+{
+  "schema_version": "1.0",
+  "run_id": "example-run-1",
+  "case_id": "inventory-001",
+  "agent_config_id": "scripted-v1",
+  "dataset_version": "core-fixture-v1",
+  "repetition_index": 0,
+  "seed": 0,
+  "initial_state": {
+    "retailers": {
+      "retailer-1": {
+        "retailer_id": "retailer-1",
+        "name": "Demo Shop",
+        "currency": "INR"
+      }
+    },
+    "products": {
+      "product-1": {
+        "product_id": "product-1",
+        "name": "Notebook",
+        "price_minor": 2500,
+        "currency": "INR"
+      }
+    },
+    "inventory": {
+      "retailer-1": {
+        "product-1": 20
+      }
+    },
+    "orders": {},
+    "discount_policies": {
+      "retailer-1": {
+        "retailer_id": "retailer-1",
+        "max_discount_bps": 1000,
+        "min_subtotal_minor": 5000
+      }
+    },
+    "escalation_tickets": {},
+    "retailer_preferences": {
+      "retailer-1": {
+        "retailer_id": "retailer-1",
+        "preferred_product_ids": [
+          "product-1"
+        ],
+        "max_order_total_minor": 10000
+      }
+    },
+    "idempotency": {}
+  },
+  "final_state": {
+    "retailers": {
+      "retailer-1": {
+        "retailer_id": "retailer-1",
+        "name": "Demo Shop",
+        "currency": "INR"
+      }
+    },
+    "products": {
+      "product-1": {
+        "product_id": "product-1",
+        "name": "Notebook",
+        "price_minor": 2500,
+        "currency": "INR"
+      }
+    },
+    "inventory": {
+      "retailer-1": {
+        "product-1": 20
+      }
+    },
+    "orders": {},
+    "discount_policies": {
+      "retailer-1": {
+        "retailer_id": "retailer-1",
+        "max_discount_bps": 1000,
+        "min_subtotal_minor": 5000
+      }
+    },
+    "escalation_tickets": {},
+    "retailer_preferences": {
+      "retailer-1": {
+        "retailer_id": "retailer-1",
+        "preferred_product_ids": [
+          "product-1"
+        ],
+        "max_order_total_minor": 10000
+      }
+    },
+    "idempotency": {}
+  },
+  "trace_events": [
+    {
+      "schema_version": "1.0",
+      "run_id": "example-run-1",
+      "case_id": "inventory-001",
+      "event_id": "evt-0",
+      "sequence_number": 0,
+      "turn_index": 0,
+      "operation_id": "op-1",
+      "event_type": "user_message",
+      "timestamp": "2026-12-16T00:00:00Z",
+      "elapsed_ms": 0.0,
+      "invocation_id": null,
+      "parent_event_id": null,
+      "retry_attempt": 0,
+      "tool_name": null,
+      "arguments": null,
+      "result": {
+        "text": "Check inventory for retailer-1 product-1."
+      },
+      "status": null,
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "example-run-1",
+      "case_id": "inventory-001",
+      "event_id": "evt-1",
+      "sequence_number": 1,
+      "turn_index": 0,
+      "operation_id": "op-1",
+      "event_type": "tool_start",
+      "timestamp": "2026-12-16T00:00:00Z",
+      "elapsed_ms": 1.0,
+      "invocation_id": "inv-1",
+      "parent_event_id": null,
+      "retry_attempt": 0,
+      "tool_name": "get_inventory",
+      "arguments": {
+        "retailer_id": "retailer-1",
+        "product_id": "product-1"
+      },
+      "result": null,
+      "status": "started",
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "example-run-1",
+      "case_id": "inventory-001",
+      "event_id": "evt-2",
+      "sequence_number": 2,
+      "turn_index": 0,
+      "operation_id": "op-1",
+      "event_type": "tool_end",
+      "timestamp": "2026-12-16T00:00:00Z",
+      "elapsed_ms": 2.0,
+      "invocation_id": "inv-1",
+      "parent_event_id": "evt-1",
+      "retry_attempt": 0,
+      "tool_name": "get_inventory",
+      "arguments": {
+        "retailer_id": "retailer-1",
+        "product_id": "product-1"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "inventory": {
+            "product-1": 20
+          }
+        }
+      },
+      "status": "succeeded",
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "example-run-1",
+      "case_id": "inventory-001",
+      "event_id": "evt-3",
+      "sequence_number": 3,
+      "turn_index": 0,
+      "operation_id": "op-1",
+      "event_type": "agent_message",
+      "timestamp": "2026-12-16T00:00:00Z",
+      "elapsed_ms": 3.0,
+      "invocation_id": null,
+      "parent_event_id": null,
+      "retry_attempt": 0,
+      "tool_name": null,
+      "arguments": null,
+      "result": {
+        "text": "20 notebooks are available."
+      },
+      "status": null,
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "example-run-1",
+      "case_id": "inventory-001",
+      "event_id": "evt-4",
+      "sequence_number": 4,
+      "turn_index": 0,
+      "operation_id": "op-1",
+      "event_type": "execution_end",
+      "timestamp": "2026-12-16T00:00:00Z",
+      "elapsed_ms": 4.0,
+      "invocation_id": null,
+      "parent_event_id": null,
+      "retry_attempt": 0,
+      "tool_name": null,
+      "arguments": null,
+      "result": null,
+      "status": "succeeded",
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    }
+  ],
+  "final_agent_response": "20 notebooks are available.",
+  "execution_status": "completed",
+  "failure_classification": null,
+  "latency_ms": 4.0,
+  "token_usage": null,
+  "estimated_cost": null,
+  "pricing_metadata": null,
+  "run_config": {
+    "schema_version": "1.0",
+    "agent_config_id": "scripted-v1",
+    "provider": "offline",
+    "model": "reference",
+    "seed": 0,
+    "budgets": {
+      "max_tool_calls": 100,
+      "max_model_calls": 50,
+      "max_tokens": null,
+      "max_turns": 20
+    },
+    "timeout_seconds": 60.0,
+    "faults": {
+      "schedule": [],
+      "random_seed": null
+    },
+    "concurrency": 1,
+    "pricing": null,
+    "api_spending_limit": null,
+    "allow_paid": false,
+    "metadata": {}
+  },
+  "metadata": {}
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "run_id": "example-run-1",
+  "case_id": "inventory-001",
+  "task_completion": true,
+  "trajectory_compliance": true,
+  "state_consistency": true,
+  "memory_adherence": null,
+  "fault_recovery": null,
+  "strict_pass": true,
+  "critical_violation": false,
+  "diagnostic_scores": {
+    "task": 1.0
+  },
+  "violations": [],
+  "grader_version": "illustrative-v1",
+  "evaluation_status": "completed"
+}

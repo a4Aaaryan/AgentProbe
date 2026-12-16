@@ -1,0 +1,64 @@
+{
+  "$defs": {
+    "JsonValue": {},
+    "Severity": {
+      "enum": [
+        "info",
+        "warning",
+        "error",
+        "critical"
+      ],
+      "title": "Severity",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "rule_id": {
+      "title": "Rule Id",
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "task",
+        "trajectory",
+        "state",
+        "memory",
+        "fault_recovery",
+        "execution"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "severity": {
+      "$ref": "#/$defs/Severity"
+    },
+    "explanation": {
+      "title": "Explanation",
+      "type": "string"
+    },
+    "offending_event_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Offending Event Ids",
+      "type": "array"
+    },
+    "expected_behaviour": {
+      "$ref": "#/$defs/JsonValue",
+      "default": null
+    },
+    "observed_behaviour": {
+      "$ref": "#/$defs/JsonValue",
+      "default": null
+    }
+  },
+  "required": [
+    "rule_id",
+    "category",
+    "severity",
+    "explanation"
+  ],
+  "title": "Violation",
+  "type": "object"
+}

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling>=1.25,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agentprobe"
+version = "0.1.0"
+description = "Reproducible execution infrastructure for tool-using agent evaluation"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.9,<3", "typer>=0.12,<1", "httpx>=0.27,<1"]
+
+[project.optional-dependencies]
+eval = ["networkx>=3.2,<4", "numpy>=1.26,<3", "pandas>=2.2,<4", "scipy>=1.12,<2"]
+dashboard = ["streamlit>=1.39,<2"]
+ml = ["scikit-learn>=1.5,<2"]
+dev = ["pytest>=8,<10", "pytest-asyncio>=0.24,<2", "ruff>=0.8,<1"]
+distributed = ["redis>=5,<7", "psycopg[binary]>=3.2,<4"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/core"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
