@@ -9,3 +9,11 @@
   Ruff and git diff whitespace checks passed.
 - The remote repository was empty; the first commit on core is the shared base.
 - No grader, dataset, analytics or dashboard implementation has been created.
+
+## Stage 1
+
+- Retail simulator with transactional SQLite, strict tool inputs, permissions,
+  canonical snapshots, inventory/discount checks and idempotent writes.
+- Reference, scripted, deliberately defective and extensible external adapters.
+- Validation: 19 offline tests passed, including isolation, rollback, replay,
+  cancellation, invalid stock and bool-as-quantity rejection.
