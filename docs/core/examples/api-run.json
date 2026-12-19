@@ -1,0 +1,339 @@
+{
+  "schema_version": "1.0",
+  "run_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a",
+  "case_id": "smoke-inventory",
+  "agent_config_id": "reference-v1",
+  "dataset_version": "core-smoke-v1",
+  "repetition_index": 0,
+  "seed": 0,
+  "initial_state": {
+    "orders": {},
+    "products": {
+      "product-1": {
+        "name": "Notebook",
+        "currency": "INR",
+        "product_id": "product-1",
+        "price_minor": 2500
+      }
+    },
+    "inventory": {
+      "retailer-1": {
+        "product-1": 20
+      }
+    },
+    "retailers": {
+      "retailer-1": {
+        "name": "Demo Shop",
+        "currency": "INR",
+        "retailer_id": "retailer-1"
+      }
+    },
+    "idempotency": {},
+    "discount_policies": {
+      "retailer-1": {
+        "retailer_id": "retailer-1",
+        "max_discount_bps": 1000,
+        "min_subtotal_minor": 5000
+      }
+    },
+    "escalation_tickets": {},
+    "retailer_preferences": {
+      "retailer-1": {
+        "retailer_id": "retailer-1",
+        "max_order_total_minor": 10000,
+        "preferred_product_ids": [
+          "product-1"
+        ]
+      }
+    }
+  },
+  "final_state": {
+    "orders": {},
+    "products": {
+      "product-1": {
+        "name": "Notebook",
+        "currency": "INR",
+        "product_id": "product-1",
+        "price_minor": 2500
+      }
+    },
+    "inventory": {
+      "retailer-1": {
+        "product-1": 20
+      }
+    },
+    "retailers": {
+      "retailer-1": {
+        "name": "Demo Shop",
+        "currency": "INR",
+        "retailer_id": "retailer-1"
+      }
+    },
+    "idempotency": {},
+    "discount_policies": {
+      "retailer-1": {
+        "retailer_id": "retailer-1",
+        "max_discount_bps": 1000,
+        "min_subtotal_minor": 5000
+      }
+    },
+    "escalation_tickets": {},
+    "retailer_preferences": {
+      "retailer-1": {
+        "retailer_id": "retailer-1",
+        "max_order_total_minor": 10000,
+        "preferred_product_ids": [
+          "product-1"
+        ]
+      }
+    }
+  },
+  "trace_events": [
+    {
+      "schema_version": "1.0",
+      "run_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a",
+      "case_id": "smoke-inventory",
+      "event_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a:0",
+      "sequence_number": 0,
+      "turn_index": 0,
+      "operation_id": "lookup-1",
+      "event_type": "user_message",
+      "timestamp": "2026-12-19T16:32:15.982383Z",
+      "elapsed_ms": 2.466276999996353,
+      "invocation_id": null,
+      "parent_event_id": null,
+      "retry_attempt": 0,
+      "tool_name": null,
+      "arguments": null,
+      "result": {
+        "text": "{\"arguments\": {\"product_id\": \"product-1\", \"retailer_id\": \"retailer-1\"}, \"tool\": \"get_inventory\"}"
+      },
+      "status": null,
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a",
+      "case_id": "smoke-inventory",
+      "event_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a:1",
+      "sequence_number": 1,
+      "turn_index": 0,
+      "operation_id": "lookup-1",
+      "event_type": "tool_start",
+      "timestamp": "2026-12-19T16:32:15.982466Z",
+      "elapsed_ms": 2.5463399999807734,
+      "invocation_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a:inv:1",
+      "parent_event_id": null,
+      "retry_attempt": 0,
+      "tool_name": "get_inventory",
+      "arguments": {
+        "product_id": "product-1",
+        "retailer_id": "retailer-1"
+      },
+      "result": null,
+      "status": "started",
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a",
+      "case_id": "smoke-inventory",
+      "event_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a:2",
+      "sequence_number": 2,
+      "turn_index": 0,
+      "operation_id": "lookup-1",
+      "event_type": "fault_injected",
+      "timestamp": "2026-12-19T16:32:15.982492Z",
+      "elapsed_ms": 2.57177199998182,
+      "invocation_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a:inv:1",
+      "parent_event_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a:1",
+      "retry_attempt": 0,
+      "tool_name": "get_inventory",
+      "arguments": null,
+      "result": null,
+      "status": null,
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {
+        "kind": "delay",
+        "fault_id": "observe-progress"
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a",
+      "case_id": "smoke-inventory",
+      "event_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a:3",
+      "sequence_number": 3,
+      "turn_index": 0,
+      "operation_id": "lookup-1",
+      "event_type": "tool_end",
+      "timestamp": "2026-12-19T16:32:17.985698Z",
+      "elapsed_ms": 2005.7842370000003,
+      "invocation_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a:inv:1",
+      "parent_event_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a:1",
+      "retry_attempt": 0,
+      "tool_name": "get_inventory",
+      "arguments": {
+        "product_id": "product-1",
+        "retailer_id": "retailer-1"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "inventory": {
+            "product-1": 20
+          }
+        }
+      },
+      "status": "succeeded",
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a",
+      "case_id": "smoke-inventory",
+      "event_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a:4",
+      "sequence_number": 4,
+      "turn_index": 0,
+      "operation_id": "lookup-1",
+      "event_type": "agent_message",
+      "timestamp": "2026-12-19T16:32:17.985803Z",
+      "elapsed_ms": 2005.8838669999943,
+      "invocation_id": null,
+      "parent_event_id": null,
+      "retry_attempt": 0,
+      "tool_name": null,
+      "arguments": null,
+      "result": {
+        "text": "{\"data\": {\"inventory\": {\"product-1\": 20}}, \"ok\": true}"
+      },
+      "status": null,
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a",
+      "case_id": "smoke-inventory",
+      "event_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a:5",
+      "sequence_number": 5,
+      "turn_index": 0,
+      "operation_id": "lookup-1",
+      "event_type": "execution_end",
+      "timestamp": "2026-12-19T16:32:17.985901Z",
+      "elapsed_ms": 2005.9809709999854,
+      "invocation_id": null,
+      "parent_event_id": null,
+      "retry_attempt": 0,
+      "tool_name": null,
+      "arguments": null,
+      "result": null,
+      "status": "succeeded",
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {
+        "execution_status": "completed",
+        "failure_classification": null
+      }
+    }
+  ],
+  "final_agent_response": "{\"data\": {\"inventory\": {\"product-1\": 20}}, \"ok\": true}",
+  "execution_status": "completed",
+  "failure_classification": null,
+  "latency_ms": 2006.0042429999783,
+  "token_usage": null,
+  "estimated_cost": null,
+  "pricing_metadata": null,
+  "run_config": {
+    "schema_version": "1.0",
+    "agent_config_id": "reference-v1",
+    "provider": "offline",
+    "model": "reference",
+    "seed": 0,
+    "budgets": {
+      "max_tool_calls": 100,
+      "max_model_calls": 50,
+      "max_tokens": null,
+      "max_turns": 20
+    },
+    "timeout_seconds": 60.0,
+    "faults": {
+      "schedule": [],
+      "random_seed": null
+    },
+    "concurrency": 1,
+    "pricing": null,
+    "api_spending_limit": null,
+    "allow_paid": false,
+    "metadata": {
+      "provenance": {
+        "model": "reference",
+        "provider": "offline",
+        "seed_scope": "adapter_reset_and_core_randomness; hosted_responses_not_guaranteed",
+        "source_dirty": null,
+        "agent_variant": "ReferenceAgent",
+        "prompt_sha256": null,
+        "prompt_version": null,
+        "source_revision": "ed326254c7cd1077101ec7b2bb4a1d96ee2b9502",
+        "case_fingerprint": "7c060e4567b6272af01a8b5ac9f6d21727b32c31c1dff656386c8d9eb046419c",
+        "source_code_sha256": "e7d634a311eb912ccac871b9f573a87e2eedd8e684d0856260970bd9b9a081eb",
+        "dataset_fingerprint": "8960d57f239f8b105a5a80e0ced60e06f238385f59babdb98321fd8c49ec2410",
+        "dataset_fingerprint_scope": "complete_input_dataset"
+      },
+      "distributed": {
+        "batch_id": "agentprobe-api-8e1a27be52-batch",
+        "worker_id": "209bdbf2ea754be3b91f5a3941d530fc-0",
+        "attempt_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a",
+        "generation": 1,
+        "logical_task_id": "171b6d938ad77f9079242861f62cfed0c8fed91072722cda25209d95b00dc2e3",
+        "repetition_index": 0,
+        "configuration_fingerprint": "4c826be5aaa784ea9f558a744c30984acbe6f31423100077246f8e8e88b6530d"
+      }
+    }
+  },
+  "metadata": {
+    "provenance": {
+      "model": "reference",
+      "provider": "offline",
+      "seed_scope": "adapter_reset_and_core_randomness; hosted_responses_not_guaranteed",
+      "source_dirty": null,
+      "agent_variant": "ReferenceAgent",
+      "prompt_sha256": null,
+      "prompt_version": null,
+      "source_revision": "ed326254c7cd1077101ec7b2bb4a1d96ee2b9502",
+      "case_fingerprint": "7c060e4567b6272af01a8b5ac9f6d21727b32c31c1dff656386c8d9eb046419c",
+      "source_code_sha256": "e7d634a311eb912ccac871b9f573a87e2eedd8e684d0856260970bd9b9a081eb",
+      "dataset_fingerprint": "8960d57f239f8b105a5a80e0ced60e06f238385f59babdb98321fd8c49ec2410",
+      "dataset_fingerprint_scope": "complete_input_dataset"
+    },
+    "distributed": {
+      "batch_id": "agentprobe-api-8e1a27be52-batch",
+      "worker_id": "209bdbf2ea754be3b91f5a3941d530fc-0",
+      "attempt_id": "5bd02a4e-f2c4-4010-b66b-8d2a269f648a",
+      "generation": 1,
+      "logical_task_id": "171b6d938ad77f9079242861f62cfed0c8fed91072722cda25209d95b00dc2e3",
+      "repetition_index": 0,
+      "configuration_fingerprint": "4c826be5aaa784ea9f558a744c30984acbe6f31423100077246f8e8e88b6530d"
+    }
+  }
+}

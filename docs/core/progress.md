@@ -213,3 +213,38 @@
   Committed raw kind evidence and a real recovered record; README, manual
   startup/demo/cleanup documentation and handoff updated. Stopped after Stage 8;
   minimal evaluation algorithms remain the next milestone. No production claim.
+
+## Stage 8.1
+
+- Stage 8 passed independent review at 226c9b0. Authorized final infrastructure
+  scope adds an optional four-endpoint trusted-local FastAPI interface and stdlib
+  JSON operational logs, reusing frozen contracts and existing store/outbox/
+  worker/task identity. No database schema or Kubernetes worker redesign.
+- Added bounded inline submissions and result pages, explicit lifecycle counts,
+  safe HTTP errors, dependency readiness, idempotency/conflict handling, durable
+  accepted publication deferral and rejection of paid/provider-backed execution.
+  Logger allowlists metadata/correlation and excludes exception text/payloads;
+  CLI output stays unchanged unless operational logging is explicitly enabled.
+- Initial implementation ed326254c7cd1077101ec7b2bb4a1d96ee2b9502 pushed for
+  full native/Docker/distributed/kind and real HTTP verification. Local tests
+  with API extras: 95 passed / 20 skipped; 20 focused API/log tests passed.
+  Ruff/pip check passed.
+- CI 50511321916 passed all ten jobs at ed32625: native matrix, 78 standard
+  container tests, 26 distributed/recovery tests, 20 focused API/log tests, real
+  HTTP experiment, authenticated service persistence and actual kind acceptance.
+  HTTP observed pending/running/partial/completed states, pagination and six
+  unique logical results in six attempts despite duplicate submission. Redis
+  outage produced safe readiness 503 and durable deferred 202, then one recovered
+  result/attempt. PostgreSQL outage returned safe 503 and retained prior results
+  after restart. Kind rerun passed three-worker scaling, forced active-work
+  recovery, container restart, persistent export and separate graceful drain.
+- Downloaded API artifact 17319705003 matched SHA-256
+  b8f27dd08f9ad132283d981c903b8cbe44496bfd56c95933e851be1b94322dc7.
+  Independently checked all six frozen RunRecords and 152 actual operational
+  events for unique identities, execution/persist/ACK and request/batch
+  correlation. Acceptance confirmed generated credentials/private-rule sentinel
+  absent from logs. Committed evidence, an actual run and safe logs accompany
+  final README/API documentation, work summary, implementation plan and handoff.
+  No unresolved failing checks; one upstream TestClient deprecation warning.
+  Stopped after Stage 8.1 for project understanding. Infrastructure architecture
+  frozen; further implementation requires explicit user authorization.

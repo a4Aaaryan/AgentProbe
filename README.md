@@ -10,6 +10,7 @@ flowchart LR
     CLI[Execution CLI] --> Native[Standalone engine]
     Native --> Local[Private SQLite and local JSONL]
     CLI --> PG[(PostgreSQL tasks, attempts, results)]
+    API[Optional localhost REST API] --> PG
     PG -->|outbox task references| Redis[(Redis Streams)]
     Redis --> Workers[Offline worker processes or pods]
     Workers --> Envs[Private SQLite per attempt]
@@ -28,7 +29,7 @@ python -m venv .venv
 ```
 
 On POSIX use `.venv/bin/python`. Optional extras: `eval`, `dashboard`, `ml`,
-`distributed`. Standalone offline execution does not require Docker or API keys.
+`distributed`, `api`. Standalone offline execution does not require Docker or API keys.
 
 The [shared v1 contract](docs/core/shared-contract-v1.md) defines the frozen
 Account A/B interface. Complete JSON examples live in `docs/core/examples/`.
@@ -86,3 +87,51 @@ All ten CI jobs passed, including existing native/container/distributed tests.
 This is a local demonstration, not production readiness. Exact manual startup,
 submission/export, demonstration and cleanup commands are in
 [Kubernetes usage](docs/core/kubernetes.md).
+
+An optional **trusted-local FastAPI interface** reuses that same store, outbox
+and worker. No grading engine or additional scheduler is introduced. With
+authenticated Redis/PostgreSQL configured, start it natively:
+
+```text
+python -m pip install -e ".[api]"
+python -m agentprobe.api
+```
+
+Default: `127.0.0.1:8000`; Swagger: <http://127.0.0.1:8000/docs>.
+For Docker with the existing worker/services:
+
+```text
+python docker/create_local_secret.py
+docker compose -f docker/compose.yaml --profile distributed --profile api up -d --build redis postgres worker api
+```
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /batches` | 202 idempotent offline submission; inline cases, no server paths |
+| `GET /batches/{id}` | Task counts, execution attempts, infrastructure failures and completion |
+| `GET /batches/{id}/results?limit=2` | Partial/completed RunRecords with bounded pagination |
+| `GET /health` | Application/dependency readiness; 503 when unavailable |
+
+For example, send `{"batch_id":"demo-001","cases":[...],"repetitions":2}`
+with complete EvaluationCases. A typical response is
+`{"batch_id":"demo-001","total_logical_tasks":6,"publication_pending":false,"published_messages":6}`.
+Pending → Running → Completed reflects durable execution; infrastructure retries
+return work to Pending or end in Exhausted. **Completed execution is not a successful
+grade.** Conflicting IDs return 409, unknown batches 404 and invalid/paid inputs 422.
+
+The API emits allowlisted operational JSON to stdout; distributed CLI logging is
+opt-in with `AGENTPROBE_LOG_JSON=1` (enabled for Compose workers). For example:
+`{"timestamp":"...","level":"INFO","event":"result_persisted","batch_id":"demo-001","attempt_id":"...","worker_id":"..."}`.
+These logs are separate from RunRecord traces and exclude credentials, prompts,
+private rules and tool payloads. Request IDs link API events; batch/task/attempt
+IDs link worker events. Successful heartbeats and idle worker polling are not logged.
+
+Exact requests/responses, bounds, lifecycle, pagination caveats and cleanup are
+in [API usage](docs/core/api.md). Run `python docker/verify_api.py` for the real HTTP
+demonstration. [Stage 8.1 CI](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50511321916)
+passed all ten jobs: existing native/Docker/distributed/kind acceptance, 20 focused
+API/log tests and actual HTTP progress/results/duplicates/dependency recovery.
+The unauthenticated API is for trusted local demonstrations, not public deployment.
+Infrastructure is complete and frozen after Stage 8.1. AI evaluation algorithms,
+golden datasets, experiments and analysis remain future development; further
+implementation requires explicit authorization.

@@ -1,24 +1,30 @@
 # AgentProbe core handoff
 
 Updated: 19 December 2026. Branch: `core`. Continue sequentially from this branch;
-do not merge into main. Current authorized batch: Stage 8 only, then stop.
-Stages 7B/7C passed independent review at fc60f3d. Stage 8 is complete and verified
-on an actual kind cluster in CI. Work is stopped; minimal evaluation algorithms
-are the next milestone. No new architecture or performance tuning was introduced.
+do not merge into main. Current authorized batch: Stage 8.1 only, then stop.
+Stage 8 passed independent review at 226c9b0. Stage 8.1 is complete: an optional
+trusted-local API and safe operational JSON logs reuse the existing architecture.
+All ten CI jobs passed, including actual HTTP/service and kind acceptance.
+Infrastructure architecture is frozen. Work is stopped for the project
+understanding phase; further implementation requires explicit user authorization.
 Inherit the latest tested implementation.
 
 ## Exact checkpoints and stage status
 
 Latest implementation commit, verified natively and by all ten CI jobs:
 
-`b209d9cdbf71452aa1faa19c48679e444284adfa` (Stage 8)
+`ed326254c7cd1077101ec7b2bb4a1d96ee2b9502` (Stage 8.1)
+
+Stage 8 final verified handoff: `226c9b07f2c9bb9c3292244bfe3e1311a60f5d5c`.
+Stage 8 tested implementation: `b209d9cdbf71452aa1faa19c48679e444284adfa`.
 
 Stage 7C measured implementation: `42001773d666b6ed998487aaed85f19123e3d520`.
 Stage 7B independently verified checkpoint: `50c0afb96cfd71537dec589cdf1bcae3ad16061a`.
 Initial Stage 7C harness: `9d879776226dcb8670f0c687c025cd4ca87bc4af`.
 The final Stage 7B/7C handoff `fc60f3d8107a520dcf942bcbe6495f64d8977c6f`
 passed independent review. Stage 8 passed existing checks plus the actual kind
-job. Final documentation/evidence follows its tested implementation checkpoint.
+job. Stage 8.1 passed that complete workflow plus real API acceptance. Final
+documentation/evidence follows its tested implementation checkpoint.
 
 Final Stage 6.1 correction checkpoint:
 
@@ -50,6 +56,7 @@ out revision. [work-summary.md](work-summary.md) describes Stages 0–4 in detai
 | 7B: recovery/correctness | Completed; native and all nine real-service CI jobs passed |
 | 7C: measured scalability | Completed; eighteen repeated samples, measured evidence committed |
 | 8: Kubernetes | Completed; actual kind scaling, forced recovery, restart, drain and persistence verified |
+| 8.1: local API and JSON logs | Completed; real HTTP, outage/outbox recovery, privacy/correlation and all ten CI jobs verified |
 
 No evaluation algorithms, golden dataset, analytics implementation or dashboard
 were added. No Marico repository was accessed or modified.
@@ -67,6 +74,8 @@ were added. No Marico repository was accessed or modified.
 | `agentprobe/storage/` | Standalone SQLite RunStore and portable JSONL export |
 | `agentprobe/provenance.py` | Dataset/configuration/code identity and source revision metadata |
 | `agentprobe/distributed/` | Optional task identities, Redis references, PostgreSQL outbox/results, offline worker and on-demand export |
+| `agentprobe/api/` | Optional bounded local HTTP submission, progress, result pages and readiness; Swagger |
+| `agentprobe/operational.py` | Stdlib JSON operational logging with allowlisted safe metadata |
 | `deploy/` | Minimal kind configuration, Kubernetes manifests and actual cluster acceptance/evidence scripts |
 | `agentprobe/cli.py`, `agentprobe/__main__.py` | Execution/validation commands and cooperative signal handling |
 | `examples/retail_agent/` | Small smoke cases and lost-response configuration; not evaluation data |
@@ -77,9 +86,9 @@ were added. No Marico repository was accessed or modified.
 | `.github/workflows/core-tests.yml` | Python/OS matrix and Docker acceptance job |
 | `implementation_plan.md` | Updated sprint priorities and two/three-stage stopping rule |
 
-The next account can continue infrastructure and later grading work. Keep infrastructure changes in
-core-owned paths; leave grader, metrics, regression, datasets, experiments,
-dashboard, tests/eval and docs/eval implementations to that workstream.
+Infrastructure is frozen after Stage 8.1. Future authorized evaluation work owns
+graders, metrics, regression, datasets, experiments, dashboard, tests/eval and
+docs/eval; none was implemented during this infrastructure sprint.
 
 ## Environment and exact native commands
 
@@ -112,9 +121,10 @@ it does not grade task success.
 
 ## Actual validation and compatibility fixture
 
-- Current native Windows/Python 3.12 suite: **75 passed, 20 skipped**. Nineteen tests
-  require real services and one sends real POSIX SIGTERM. All are exercised in
-  the explicit Linux CI/container workflows rather than simulated locally.
+- Current native Windows/Python 3.12 with API extras: **95 passed, 20 skipped**.
+  Base/dev installation: **77 passed, 21 skipped**, including the optional HTTP
+  module skip. Nineteen tests require real services and one sends real POSIX
+  SIGTERM; explicit Linux CI/container workflows exercise them.
 - Ruff passed for core modules, tests, examples, contract artifact generator and
   Docker helper scripts. `pip check` reported no broken requirements.
 - Fresh local clone of Stage 5 installed as a non-editable wheel in a clean
@@ -185,6 +195,28 @@ it does not grade task success.
   persistent bodies and graceful drain were independently checked. Raw evidence
   is [kind-evidence.json](kind-evidence.json); an actual recovered record is
   [examples/kubernetes-recovered-run.json](examples/kubernetes-recovered-run.json).
+- [Stage 8.1 CI 50511321916](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50511321916)
+  passed all ten jobs at ed32625: 78 standard Linux container tests, 26 real
+  distributed/recovery tests, 20 focused API/log tests, the full native matrix,
+  authenticated service persistence, actual HTTP acceptance and actual kind.
+  HTTP observed pending/running/partial/completed progress, paginated six valid
+  unique results in six attempts, and rejected conflicting/paid submissions.
+  Duplicate HTTP submission created no extra logical task or result. During a
+  Redis outage, HTTP returned readiness 503 and durable accepted/deferred 202;
+  recovery produced one result in one attempt. PostgreSQL outage returned safe
+  503 responses; existing results remained available after restart. Kind again
+  verified three active workers, forced recovery (12 results / 13 attempts),
+  exit-137 container restart, persistent export and separate graceful drain.
+- API artifact 17319705003 matched ZIP SHA-256
+  `b8f27dd08f9ad132283d981c903b8cbe44496bfd56c95933e851be1b94322dc7`.
+  Six frozen RunRecords and 152 actual operational events were independently
+  checked for unique identities, acquisition/execution/persist/ACK correlation,
+  safe fields and request-to-batch correlation. Actual service logs excluded
+  generated credentials and a private-rule sentinel. Committed evidence is in
+  [api-evidence.json](api-evidence.json), [api-operational.jsonl](api-operational.jsonl)
+  and [examples/api-run.json](examples/api-run.json). There are no unresolved
+  failing checks; one upstream Starlette/httpx TestClient deprecation warning
+  remains. Real Uvicorn HTTP verification passes independently of TestClient.
 
 Actual engine-generated artifact:
 [examples/executed-run.json](examples/executed-run.json), run ID
@@ -202,8 +234,8 @@ task/batch/configuration/repetition identity, separate attempt UUID, worker and
 source revision `c538281f3d5d8598652dfa172db26f26e98af485`. It is not a fabricated
 successful trace. Use the source case in examples/retail_agent/smoke.json.
 
-No live paid calls were made. No throughput benchmark was run and no speedup is
-claimed.
+No live paid calls were made. Stage 7C's separately documented offline benchmark
+is the only throughput evidence; the compatibility/API checks are not benchmarks.
 
 ## Docker build and execution status
 
@@ -223,6 +255,7 @@ containers (Windows), or Docker Engine and Compose v2 (Linux):
 docker info
 python docker/verify.py
 python docker/verify_distributed.py
+python docker/verify_api.py
 ```
 
 The verifier builds both targets, runs container tests, checks UID 10001,
@@ -264,7 +297,8 @@ retail execution (1.000/0.966/0.834x), and 2.078/3.719/3.848 for separately
 labelled simulated I/O (1.000/1.790/1.852x). No CPU scaling benefit was observed.
 Connection/commit latency rose with replicas; resource/service causality has not
 been isolated, and no pool was introduced. Do not extrapolate to live LLM work.
-Stages 7B/7C passed independent review. Stage 8 is now complete; work is stopped.
+Stages 7B/7C passed independent review. Stage 8 and Stage 8.1 are now complete;
+work is stopped.
 
 Paid distributed execution must remain disabled until a reliable, tested global
 budget/rate coordinator exists. Preserve the single-process LocalGovernor and
@@ -286,6 +320,45 @@ submission/export and manual commands are in [kubernetes.md](kubernetes.md).
 The README includes architecture, verified recovery, benchmark results and demo.
 The cluster is a local demonstration, not production readiness or a hardened
 sandbox. No paid cloud deployment is required or performed.
+
+## Stage 8.1 local API demonstration
+
+The optional API reuses frozen EvaluationCase/RunConfig/RunRecord contracts,
+logical task identity, PostgreSQL lifecycle/results, Redis and the existing
+transactional outbox. No schema, worker scheduler or kind manifest changed.
+Four endpoints expose submission (202), progress, bounded partial result pages
+and dependency readiness. Conflicts return 409, unknown batches 404 and invalid
+or paid configurations 422. Errors omit internal exception details. Redis
+publication failure after durable submission leaves accepted work for the
+existing worker reconciler. At-least-once execution remains the guarantee.
+
+Exact Docker startup and acceptance commands:
+
+```text
+python docker/create_local_secret.py
+docker compose -f docker/compose.yaml --profile distributed --profile api up -d --build redis postgres worker api
+python docker/verify_api.py
+```
+
+Swagger is <http://127.0.0.1:8000/docs>. The verifier creates and cleans its own
+separate Compose project. [api.md](api.md) contains exact HTTP submission,
+progress, pagination, native startup and cleanup commands, limits, safe logging
+examples, and the actual CI/artifact evidence. Manual demo cleanup:
+
+```text
+docker compose -f docker/compose.yaml --profile distributed --profile api down
+```
+
+The API binds localhost by default, has no authentication and returns complete
+evaluator-private traces. It is only for trusted local demonstrations. Request
+body/case/repetition/task/page bounds apply; trace byte size is not fixed. Live
+keyset pagination is not a snapshot: refresh from the beginning after completion
+and deduplicate by run_id. Completed execution does not mean correct agent
+behavior. Structured operational stdout logs are separate from RunRecord traces;
+the safe allowlist does not implement configurable trace redaction. API logging
+is enabled automatically; existing CLI output remains unchanged unless
+AGENTPROBE_LOG_JSON=1 (enabled for Compose workers). No idle worker polls or
+successful heartbeats are logged. Individual HTTP requests still produce events.
 
 ## Known bugs, limits and unverified work
 
@@ -349,13 +422,15 @@ task correctness, and null usage/cost must remain unknown.
 ## Recommended next steps
 
 1. Check out the latest core commit and rerun native tests/CLI smoke commands.
-2. Inspect the latest ten-job CI result. With the required local tools, optionally
-   reproduce `python deploy/verify_kind.py` and the documented CLI demonstration.
-3. Review/reproduce the actual kind demonstration and committed evidence if needed.
-   Infrastructure work is stopped. Keep paid distributed execution disabled.
-4. The next milestone is minimal evaluation algorithms consuming frozen RunRecords.
-   Inherit the latest tested core; infrastructure fixtures are not a golden dataset.
-   Do not add architectural complexity or performance tuning to this completed batch.
+2. Inspect the latest ten-job CI result and committed API/kind evidence. With the
+   required local tools, optionally reproduce `python docker/verify_api.py` and
+   `python deploy/verify_kind.py` and their documented demonstrations.
+3. Enter the project understanding phase. Infrastructure architecture is frozen;
+   keep paid distributed execution disabled. Further implementation requires
+   explicit user authorization.
+4. Future evaluation algorithms consume frozen RunRecords from the latest tested
+   core; infrastructure fixtures are not a golden dataset. No grading, datasets,
+   analysis, dashboard or additional infrastructure is authorized by this handoff.
 5. Before external-agent/Marico integration add configurable trace redaction and
    synthetic-data privacy checks. No such integration was done here.
 
@@ -363,9 +438,10 @@ task correctness, and null usage/cost must remain unknown.
 
 Stage 7B at `50c0afb96cfd71537dec589cdf1bcae3ad16061a` and Stage 7C at
 `42001773d666b6ed998487aaed85f19123e3d520` passed their full nine-job workflows.
-Stage 8 at `b209d9cdbf71452aa1faa19c48679e444284adfa` passed all ten jobs,
-including actual kind acceptance, and its downloaded evidence was independently
-checked. Only final documentation and evidence follow that implementation
+Stage 8.1 at `ed326254c7cd1077101ec7b2bb4a1d96ee2b9502` passed all ten jobs,
+including actual HTTP/service and kind acceptance, and downloaded evidence was
+independently checked. Only final documentation and evidence follow that implementation
 checkpoint; execution code is unchanged. All deliverables are committed/pushed
 at handoff. No branch merge, paid run or evaluation implementation was performed.
-Work is stopped after Stage 8, awaiting the next user instruction.
+Work is stopped after Stage 8.1 for project understanding. The infrastructure
+architecture is frozen; further implementation requires explicit authorization.

@@ -6,9 +6,10 @@ The Final Infrastructure Sprint brief supersedes older conflicting requirements.
 Complete two or three stages per user-authorized batch, then stop for review.
 Current batch: Stage 8.1 only, then stop. The Stage 8.1 Final Infrastructure
 Implementation brief is the latest authority. Stage 8 passed independent review
-at 226c9b0. Status: optional local REST API, safe structured operational logging
-and focused/real-service verification are in progress. Architecture freezes after
-this milestone. Further implementation requires explicit user authorization.
+at 226c9b0. Stage 8.1 is complete at ed32625: all ten jobs passed in CI 50511321916,
+including real HTTP/service and kind verification. Documentation/evidence follows.
+Infrastructure architecture is frozen. Stop for the project understanding phase;
+further implementation requires explicit user authorization.
 
 ## Collaboration and invariants
 

@@ -4,15 +4,20 @@ Updated: 19 December 2026.
 
 ## Current status
 
-Stages 7B/7C passed independent review at `fc60f3d`. The final infrastructure
-milestone, Stage 8, is complete: minimal kind deployment using the existing
-distributed architecture, with actual cluster acceptance and all ten CI jobs
-passed. Work is stopped after Stage 8; minimal evaluation algorithms are next.
-All work stays on `core`, and development remains sequential.
+Stage 8 passed independent review at `226c9b0`. The final infrastructure
+milestone, Stage 8.1, is complete: an optional trusted-local REST API and safe
+operational JSON logs reuse the distributed architecture. All ten CI jobs passed,
+including real HTTP/service execution and actual kind acceptance. Work is stopped
+for project understanding. Infrastructure architecture is frozen; further
+implementation requires explicit user authorization. All work stays on `core`,
+and development remains sequential.
 
 The latest tested implementation commit is:
 
-`b209d9cdbf71452aa1faa19c48679e444284adfa` (Stage 8)
+`ed326254c7cd1077101ec7b2bb4a1d96ee2b9502` (Stage 8.1)
+
+Stage 8's final verified handoff remains
+`226c9b07f2c9bb9c3292244bfe3e1311a60f5d5c`.
 
 Stage 7B passed independently at `50c0afb96cfd71537dec589cdf1bcae3ad16061a`. See
 [handoff.md](handoff.md) for exact commands, environment requirements, verification
@@ -34,8 +39,8 @@ infrastructure requirements.
 
 The project is an installable Python 3.11+ package using Pydantic v2, HTTPX and
 Typer, with asyncio and SQLite in the execution infrastructure. Optional
-dependency groups cover evaluation, dashboard, ML, development and distributed
-services. Declaring an optional dependency does not mean its feature is already
+dependency groups cover evaluation, dashboard, ML, development, distributed
+services and the local API. Declaring an optional dependency does not mean its feature is already
 implemented.
 
 README installation instructions, `.gitignore` and `.env.example` are present.
@@ -163,14 +168,15 @@ Each implemented stage was committed and pushed independently.
 | 7B: fenced recovery and migrations | `50c0afb96cfd71537dec589cdf1bcae3ad16061a` | 75 passed, 20 skipped locally; 76 container and 26 distributed tests, all nine CI jobs passed |
 | 7C: measured scalability | `42001773d666b6ed998487aaed85f19123e3d520` | All nine CI jobs passed; eighteen measured batches, 864 logical results/attempts, evidence verified locally |
 | 8: minimal kind deployment | `b209d9cdbf71452aa1faa19c48679e444284adfa` | All ten CI jobs passed; actual cluster scaling, restart, forced recovery, persistence and graceful drain |
+| 8.1: optional API and safe JSON logs | `ed326254c7cd1077101ec7b2bb4a1d96ee2b9502` | 95 passed, 20 skipped locally with API extras; all ten CI jobs and actual HTTP/service experiment passed |
 
 Latest local checks on 19 December 2026 in the Windows/Python 3.12 environment:
 
 ```powershell
 .\.venv\Scripts\python -m pytest -q
-# 75 passed, 20 skipped (nineteen service tests and POSIX shutdown)
+# With API extras: 95 passed, 20 skipped (nineteen service tests and POSIX shutdown)
 
-.\.venv\Scripts\python -m ruff check agentprobe tests/core examples/retail_agent docs/core/generate_contract_artifacts.py docker
+.\.venv\Scripts\python -m ruff check agentprobe tests/core examples/retail_agent docs/core/generate_contract_artifacts.py docker deploy
 # All checks passed!
 
 git diff --check
@@ -334,6 +340,77 @@ demonstration and cleanup commands. Node/disk failure, partitions and production
 availability were not tested; deleting the kind cluster removes local volumes.
 No local Windows Docker or cluster execution is claimed.
 
+## Stage 8.1: optional local API and operational JSON logs
+
+Implemented four typed endpoints under `agentprobe/api/`: offline batch
+submission, authoritative workflow progress, bounded committed-result pages and
+dependency readiness. FastAPI/Uvicorn and service drivers remain optional; the
+standalone engine and default CLI output still work without them. The API uses
+existing contracts, logical identities, outbox, PostgreSQL and Redis rather than
+introducing a schema, scheduler or service layer. Paid execution is rejected.
+Limits apply before parsing request bodies and to cases, repetitions, logical
+tasks and result pages. Submissions never take server-side file paths.
+
+Batch submission is idempotent (202), conflicting specifications return 409,
+unknown batches 404, invalid/paid inputs 422 and unavailable dependencies safe
+503 responses. After durable PostgreSQL submission, a Redis outage returns
+accepted/deferred 202 for the existing worker reconciler to recover. Status
+distinguishes pending, running, completed, exhausted, attempts, infrastructure
+failures and committed results. Completed execution is not a correctness grade.
+Partial result pages are supported, with documented live keyset limitations.
+
+`agentprobe/operational.py` provides stdlib JSON logging to stdout with a strict
+metadata allowlist and batch/task/attempt/worker/request correlation. Events
+cover submission, publication, acquisition, execution, persistence, ACK,
+expiry/recovery, retries/exhaustion and API/worker lifecycle. Credentials, private
+rules, prompt/tool payloads and exception text are excluded. Operational records
+are separate from execution traces. Successful heartbeats and idle worker polls
+are silent; API requests produce completion/failure events. Existing CLI logging
+is opt-in; Compose workers enable it. Trace redaction remains later work.
+
+The Docker build adds separate optional `api` and `api-test` targets and hashed
+web dependencies; Compose's optional API profile reuses existing services and
+publishes only localhost. Existing worker images and kind manifests are preserved.
+Swagger uses <http://127.0.0.1:8000/docs>; no frontend or authentication framework
+was added. [api.md](api.md) gives exact startup, HTTP examples, lifecycle, logs,
+verification, limitations and cleanup commands.
+
+[Stage 8.1 CI 50511321916](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50511321916)
+passed all ten jobs at ed32625. Actual results: local Windows with API extras
+95 passed / 20 skipped; base/dev Windows 77 / 21; standard Linux container
+78 / 20; real distributed/recovery suite 26 passed; focused API/log suite
+20 passed. A real Uvicorn HTTP experiment observed pending, running, partial and
+completed work, retrieved six valid unique logical results in six attempts,
+checked pagination, duplicates/conflicts and paid rejection, and confirmed safe
+readiness/errors during Redis/PostgreSQL outages. A durable deferred batch
+recovered to one result/attempt after Redis returned; existing results survived
+the PostgreSQL restart. Actual kind acceptance again passed scaling, forced
+active-work recovery, exit-137 container restart, persistent export and graceful
+drain. No local Windows Docker/cluster execution is claimed.
+
+Artifact 17319705003 matched its published ZIP SHA-256. All six RunRecords and
+152 actual operational events were independently checked for identity,
+correlation, safe fields and progress. Actual service logs excluded generated
+credentials and a private-rule sentinel. Committed [HTTP evidence](api-evidence.json),
+[operational events](api-operational.jsonl) and an [actual RunRecord](examples/api-run.json)
+preserve review inputs. No unresolved checks fail. One upstream Starlette/httpx
+TestClient deprecation warning remains; the actual HTTP experiment passes
+independently of TestClient. Frozen schemas/contracts and evaluator-owned files
+remain unchanged.
+
+Stage 8.1 file inventory:
+
+| Change | Files |
+| --- | --- |
+| Added API and safe logs | `agentprobe/api/{__init__,__main__,app,middleware,models}.py`, `agentprobe/operational.py`, `agentprobe/distributed/errors.py` |
+| Updated existing integration | `agentprobe/distributed/{cli,store,worker}.py`, `pyproject.toml` |
+| Added API container verification | `docker/requirements-api.in`, `docker/requirements-api.txt`, `docker/verify_api.py` |
+| Updated image and CI wiring | `docker/Dockerfile`, `docker/compose.yaml`, `.github/workflows/core-tests.yml` |
+| Added focused tests | `tests/core/api/test_http.py`, `tests/core/test_operational.py` |
+| Updated standalone import check | `tests/core/distributed/test_models.py` |
+| Added docs and actual evidence | `docs/core/api.md`, `docs/core/api-evidence.json`, `docs/core/api-operational.jsonl`, `docs/core/examples/api-run.json` |
+| Updated existing documentation | `README.md`, `implementation_plan.md`, `docs/core/{handoff,work-summary,progress}.md` |
+
 ## Stage status and remaining work
 
 | Stage | Planned work | Status |
@@ -345,6 +422,7 @@ No local Windows Docker or cluster execution is claimed.
 | 7B | Leases, retries, abandoned-task/stale-worker/outage recovery tests | Completed; all nine CI jobs passed |
 | 7C | Equivalent-workload 1/2/4/(optional 8)-worker benchmarks | Completed; repeated measured evidence verified and committed |
 | 8 | Minimal kind deployment, probes, secrets, resources, CLI and actual cluster acceptance | Completed; all ten CI jobs passed |
+| 8.1 | Optional local REST API, bounded workflow/results interface and safe operational JSON logs | Completed; actual HTTP and all ten CI jobs passed |
 
 Standalone offline execution remains available without Docker or distributed
 services. Docker configuration, locked dependencies, optional supporting services
@@ -369,6 +447,11 @@ and persistence also passed there; no local Windows Docker result is claimed.
 - Independent distributed workers now support post-commit ACK and unique logical
   results, expiring leases, fenced recovery and bounded retries. Shared paid rate
   limits/budgets are unimplemented, so paid distributed work is disabled.
+- The API has no authentication and returns complete evaluator-private traces;
+  it is for trusted localhost demonstrations only. Live keyset pagination is not
+  a snapshot: refresh from the beginning after completion and deduplicate run IDs.
+  Page record counts are bounded, but trace byte size varies. Operational log
+  allowlisting is not configurable RunRecord trace redaction.
 - The SQLite simulator prioritizes atomic snapshots over large-catalog query
   performance. The current test suite is offline and has been run locally on
   Python 3.12; the Stage 5 CI matrix also passed on Python 3.11–3.14 on Linux/Windows.
@@ -381,6 +464,7 @@ batches, fresh-install checks and CI passed; export/recovery protections and
 tests were added, but the original cause was not established. See the handoff
 for this and other remaining limitations.
 
-Stage 8 is complete, committed and pushed. Infrastructure work is stopped.
-The next authorized milestone will focus on minimal evaluation algorithms;
-no evaluation implementation or additional infrastructure was added here.
+Stage 8.1 is complete, committed and pushed. Infrastructure architecture is
+frozen and work is stopped for the project understanding phase. Further
+implementation requires explicit user authorization. Evaluation algorithms,
+datasets, experiments and analysis remain future work.
