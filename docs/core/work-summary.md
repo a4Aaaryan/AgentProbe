@@ -177,9 +177,10 @@ seeds, concurrency, fault schedules, timeouts, live opt-in and one shared local
 batch spending allowance. Each result is committed and exported as it finishes.
 Shutdown stops new work and drains active runs. See [execution.md](execution.md).
 
-Core CI is configured for Python 3.11–3.14 on Linux/Windows, covering package
+Core CI covers Python 3.11–3.14 on Linux/Windows, covering package
 installation, Ruff, offline tests, published JSON Schemas and installed CLI
-smoke batches. CI results are not yet claimed. Local edge tests cover concurrent
+smoke batches. [Stage 5 CI run 50462631290](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50462631290)
+passed all eight matrix jobs. Local edge tests cover concurrent
 tool correlation, swallowed infrastructure errors, adapter timeout classification,
 deadline cancellation suppression and persistence/export recovery.
 
@@ -191,14 +192,16 @@ the `smoke-two-orders` fixture. The original hand-authored examples remain intac
 
 | Stage | Planned work | Status |
 | --- | --- | --- |
-| 5 | Execution CLI, offline core CI, expanded verification and handoff documentation | Implemented; stage verification recorded in progress log |
-| 6 | Lightweight non-root Docker image and Compose services with resource controls | Not started |
+| 5 | Execution CLI, offline core CI, expanded verification and handoff documentation | Completed at `8a7fb19ce4df54abd989506ff332af5a5760aeed` |
+| 6 | Lightweight non-root Docker image and Compose services with resource controls | Files implemented; local runtime verification blocked by missing Docker |
 | 7 | Redis task distribution, PostgreSQL shared storage, global API limits/budgets, recovery tests and 1/2/4/8-worker benchmarks | Not started |
 | 8 | Local kind/Minikube deployment manifests, probes, secrets, resources and cluster validation | Not started |
 
 Standalone offline execution remains available without Docker or distributed
-services. No container builds, distributed service tests, Kubernetes deployments
-or throughput benchmarks have been completed. No scaling measurements are claimed.
+services. Docker configuration, locked dependencies, optional supporting services
+and verification instructions are in [docker.md](docker.md). No local container
+builds, distributed service tests, Kubernetes deployments or throughput benchmarks
+have been completed. No scaling measurements are claimed.
 
 ## Current limitations and Agent B handoff
 
@@ -216,7 +219,7 @@ or throughput benchmarks have been completed. No scaling measurements are claime
   deduplication, shared rate limits and spending budgets are not implemented yet.
 - The SQLite simulator prioritizes atomic snapshots over large-catalog query
   performance. The current test suite is offline and has been run locally on
-  Python 3.12; CI is configured and broader matrix results remain pending.
+  Python 3.12; the Stage 5 CI matrix also passed on Python 3.11–3.14 on Linux/Windows.
 - Agent B can branch from the Stage 0 SHA above, import `agentprobe.contracts`
   independently, and implement `grade_run(case, run)` against persisted
   RunRecords. Grader, dataset, analytics and dashboard work remains B's scope.

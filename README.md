@@ -23,3 +23,7 @@ Evaluation can load `agentprobe.contracts` without importing execution code.
 See [native execution](docs/core/execution.md) for configuration, faults, exit
 codes, shutdown and result consumption. These commands execute agents; grading
 and dashboard functionality are left to the next account.
+
+Docker/Compose configuration and exact acceptance commands are in
+[Docker usage](docs/core/docker.md). Docker was unavailable during local sprint
+verification; container builds and runtime checks remain unverified here.

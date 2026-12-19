@@ -39,3 +39,13 @@ jobs:
         with:
           name: core-runs-${{ matrix.os }}-py${{ matrix.python }}
           path: runs/ci/runs.jsonl
+
+  docker-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Real Docker build, container tests, offline batch and persistence
+        run: python docker/verify.py

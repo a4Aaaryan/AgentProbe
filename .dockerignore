@@ -1,0 +1,24 @@
+# Allowlist: no Git history, local venvs, credentials or result databases in context.
+**
+!pyproject.toml
+!README.md
+!agentprobe/
+!agentprobe/**
+!examples/
+!examples/retail_agent/
+!examples/retail_agent/**
+!tests/
+!tests/core/
+!tests/core/**
+!docs/
+!docs/core/
+!docs/core/**
+!docker/
+!docker/Dockerfile
+!docker/requirements-*.txt
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/secrets/
+**/*.pem
+**/*.key

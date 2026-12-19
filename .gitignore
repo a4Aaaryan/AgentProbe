@@ -11,3 +11,4 @@ runs/
 *.sqlite*
 .coverage
 htmlcov/
+docker/secrets/

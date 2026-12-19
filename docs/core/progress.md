@@ -62,4 +62,24 @@
   36-run diagnostic batch succeeded. The original cause was not reproduced.
 - Validation before commit: 60 passed, 1 POSIX-only test skipped on Windows;
   Ruff passed; six-run installed CLI batch and JSONL validation passed.
-- Clean-checkout installation is verified separately after creating the commit.
+- Fresh checkout of `8a7fb19ce4df54abd989506ff332af5a5760aeed` installed as a
+  wheel in a clean virtual environment: 60 passed, 1 skipped; Ruff and six-run
+  installed CLI batch/validation passed outside the source checkout.
+- GitHub Actions run 50462631290 succeeded across all eight Python 3.11–3.14
+  Linux/Windows matrix jobs, including package install, tests, Ruff and CLI smoke.
+
+## Stage 6
+
+- Digest-pinned slim Python multi-stage image, non-root runtime, hash-locked
+  dependency closure, BuildKit caching, allowlisted context and separate test target.
+- Compose offline engine with persistent results, resource controls and drain
+  grace period. Redis/PostgreSQL declarations are optional supporting services;
+  no fake dashboard or distributed integration is included.
+- Ignored local PostgreSQL secret generator, real Docker acceptance script,
+  container CI job and Windows/Linux usage/verification commands.
+- Local checks: 60 passed, 1 skipped; Ruff/pip check passed; Compose YAML parsed;
+  native wheel built with pinned builder; Linux CPython 3.12 binary dependencies
+  downloaded and validated against the lock hashes.
+- Docker CLI is absent locally. The acceptance script reports BLOCKED; no local
+  image build, container tests, Compose runtime, supporting-service startup or
+  volume recreation check is claimed. Remote Docker job status is checked after push.

@@ -1,0 +1,45 @@
+# syntax=docker/dockerfile:1
+ARG PYTHON_IMAGE=python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+
+FROM ${PYTHON_IMAGE} AS build
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONDONTWRITEBYTECODE=1
+WORKDIR /build
+COPY docker/requirements-build.txt /locks/requirements-build.txt
+RUN --mount=type=cache,target=/root/.cache/pip python -m pip install --require-hashes -r /locks/requirements-build.txt
+COPY pyproject.toml README.md ./
+COPY agentprobe/ ./agentprobe/
+RUN python -m pip wheel --no-deps --no-build-isolation --wheel-dir /wheels .
+
+FROM ${PYTHON_IMAGE} AS runtime
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PATH=/opt/venv/bin:$PATH AGENTPROBE_OUTPUT_DIR=/results
+RUN groupadd --gid 10001 agentprobe \
+    && useradd --uid 10001 --gid 10001 --create-home --no-log-init agentprobe \
+    && python -m venv /opt/venv \
+    && mkdir /app /results \
+    && chown agentprobe:agentprobe /results
+COPY docker/requirements-runtime.txt /locks/requirements-runtime.txt
+RUN --mount=type=cache,target=/root/.cache/pip python -m pip install --require-hashes -r /locks/requirements-runtime.txt
+RUN --mount=from=build,source=/wheels,target=/wheels python -m pip install --no-deps /wheels/agentprobe-*.whl \
+    && python -m pip check
+WORKDIR /app
+COPY examples/retail_agent/ /app/examples/retail_agent/
+USER 10001:10001
+STOPSIGNAL SIGTERM
+ENTRYPOINT ["/opt/venv/bin/agentprobe"]
+CMD ["run", "--dataset", "/app/examples/retail_agent/smoke.json", "--agent", "reference"]
+
+FROM runtime AS test
+USER root
+COPY docker/requirements-test.txt /locks/requirements-test.txt
+RUN --mount=type=cache,target=/root/.cache/pip python -m pip install --require-hashes -r /locks/requirements-test.txt \
+    && python -m pip check
+COPY pyproject.toml /app/pyproject.toml
+COPY tests/core/ /app/tests/core/
+COPY docs/core/ /app/docs/core/
+USER 10001:10001
+ENTRYPOINT ["/opt/venv/bin/python", "-m", "pytest"]
+CMD ["-q", "-p", "no:cacheprovider", "tests/core"]
+
+# The default build target is the small execution image, not the test image.
+FROM runtime AS final

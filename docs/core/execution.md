@@ -7,8 +7,9 @@ claim that the task was done correctly.
 ## Install
 
 Python 3.11+ is required. The configured CI matrix covers Python 3.11–3.14 on
-Linux and Windows. Local sprint verification uses Python 3.12 on Windows;
-other versions and the GitHub workflow must be checked in CI.
+Linux and Windows. Local sprint verification uses Python 3.12 on Windows.
+[Stage 5 CI run 50462631290](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50462631290)
+passed all eight matrix jobs, including installation, tests, Ruff and CLI smoke.
 
 Windows PowerShell, from the repository root:
 
