@@ -181,3 +181,18 @@
   process participation and final states, and recomputed medians/speedup. Raw
   evidence and the report are committed under docs/core/benchmarks and scalability.md.
   Paused after Stage 7C for independent verification. Kubernetes not started.
+
+## Stage 8
+
+- User independently approved Stages 7B/7C at fc60f3d and authorized only a
+  minimal kind deployment, then stop. Added single-instance Redis/PostgreSQL
+  Deployments/PVCs, configurable worker replicas, ConfigMaps/Secret references,
+  authenticated probes, resource bounds and CLI submission/export utility pod.
+- Existing execution/recovery architecture preserved. Optional worker-id CLI
+  flag supplies pod identity for active-owner verification; UUID defaults and
+  frozen contracts remain unchanged. No pooling or new service layer.
+- Actual cluster acceptance script and CI job cover one-to-three-worker scaling,
+  real SIGKILL exit 137, active-work pod failure/recovery, unique logical results,
+  persistent results across database pod recreation, container restart and
+  separate active-work graceful drain. CI results remain pending, not inferred
+  from YAML parsing. Local native checks: 75 passed / 20 skipped; Ruff passed.

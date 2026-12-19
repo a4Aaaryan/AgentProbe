@@ -4,10 +4,9 @@ Owner: Account A. Working branch: `core`. The next account will continue
 sequentially from the latest tested commit; parallel development has ended.
 The Final Infrastructure Sprint brief supersedes older conflicting requirements.
 Complete two or three stages per user-authorized batch, then stop for review.
-Current batch: Stage 7B and Stage 7C only. Stop before Kubernetes for verification.
-The Post-Stage 7A Verification brief is the latest authority.
-Status: Stages 7B and 7C completed; all nine jobs passed in CI 50488251333.
-Paused for independent verification. Do not start Stage 8 without authorization.
+Current batch: Stage 8 only, then stop. The Final Infrastructure Milestone brief
+is the latest authority. Stages 7B/7C passed independent review at fc60f3d.
+Status: minimal kind deployment and actual cluster acceptance are in progress.
 
 ## Collaboration and invariants
 
@@ -187,6 +186,19 @@ worker termination/recovery and result retrieval. No paid cloud deployment is
 required. Validate manifests and run local cluster
 smoke/recovery tests where tooling is available; document remaining limitations.
 Commit/push independently.
+
+Final scope: kind only, existing worker architecture/images/CLI/recovery, one
+Redis and one PostgreSQL Deployment with PVCs, ConfigMaps, Secret references,
+bounded resources, health probes and graceful termination. Verify a real cluster
+locally or in Actions: deploy, submit/export offline, scale one to three workers,
+prove participation, force-fail a pod with confirmed active work, verify lease
+recovery and unique results, demonstrate normal graceful drain separately and
+persist PostgreSQL records across pod recreation. Rerun native/distributed tests.
+Update README with architecture, verified recovery, measured benchmarks and
+exact startup/demo/cleanup commands; update handoff, commit/push and stop.
+No Helm, AWS/EKS, Kafka, Prometheus/Grafana, pooling, performance tuning,
+FastAPI/microservices, paid distributed APIs or advanced autoscaling. Minimal
+evaluation algorithms are the next milestone; no production-readiness claim.
 
 ## Final handoff
 

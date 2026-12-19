@@ -1,0 +1,172 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: agentprobe
+spec:
+  selector:
+    app: agentprobe-redis
+  ports:
+    - port: 6379
+      targetPort: 6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: agentprobe
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: agentprobe-redis
+  template:
+    metadata:
+      labels:
+        app: agentprobe-redis
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 20
+      containers:
+        - name: redis
+          image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+          command: [sh, -ec]
+          args:
+            - |
+              password=$(cat /run/secrets/redis_password)
+              test -n "$password"
+              digest=$(printf %s "$password" | sha256sum | cut -d ' ' -f 1)
+              printf 'user default on #%s ~* &* +@all\n' "$digest" > /tmp/agentprobe-users.acl
+              chmod 0444 /tmp/agentprobe-users.acl
+              exec docker-entrypoint.sh redis-server --aclfile /tmp/agentprobe-users.acl --appendonly yes --maxmemory 128mb --maxmemory-policy noeviction
+          ports:
+            - containerPort: 6379
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          startupProbe:
+            exec:
+              command: [sh, -ec, 'REDISCLI_AUTH=$(cat /run/secrets/redis_password) redis-cli --no-auth-warning ping | grep -qx PONG']
+            periodSeconds: 2
+            timeoutSeconds: 3
+            failureThreshold: 30
+          readinessProbe:
+            exec:
+              command: [sh, -ec, 'REDISCLI_AUTH=$(cat /run/secrets/redis_password) redis-cli --no-auth-warning ping | grep -qx PONG']
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            exec:
+              command: [sh, -ec, 'REDISCLI_AUTH=$(cat /run/secrets/redis_password) redis-cli --no-auth-warning ping | grep -qx PONG']
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: credentials
+              mountPath: /run/secrets
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: redis-data
+        - name: credentials
+          secret:
+            secretName: agentprobe-credentials
+            defaultMode: 0444
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: agentprobe
+spec:
+  selector:
+    app: agentprobe-postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: agentprobe
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: agentprobe-postgres
+  template:
+    metadata:
+      labels:
+        app: agentprobe-postgres
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: postgres
+          image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+          args: [postgres, -c, shared_buffers=64MB, -c, max_connections=50]
+          env:
+            - name: POSTGRES_USER
+              value: agentprobe
+            - name: POSTGRES_DB
+              value: agentprobe
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+            - name: POSTGRES_PASSWORD_FILE
+              value: /run/secrets/postgres_password
+            - name: POSTGRES_INITDB_ARGS
+              value: --auth-host=scram-sha-256 --auth-local=trust
+            - name: POSTGRES_HOST_AUTH_METHOD
+              value: scram-sha-256
+          ports:
+            - containerPort: 5432
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          startupProbe:
+            exec:
+              command: [sh, -ec, 'PGPASSWORD=$(cat /run/secrets/postgres_password) psql -h 127.0.0.1 -U agentprobe -d agentprobe -v ON_ERROR_STOP=1 -Atqc "SELECT 1" | grep -qx 1']
+            periodSeconds: 2
+            timeoutSeconds: 3
+            failureThreshold: 45
+          readinessProbe:
+            exec:
+              command: [sh, -ec, 'PGPASSWORD=$(cat /run/secrets/postgres_password) psql -h 127.0.0.1 -U agentprobe -d agentprobe -v ON_ERROR_STOP=1 -Atqc "SELECT 1" | grep -qx 1']
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            exec:
+              command: [sh, -ec, 'PGPASSWORD=$(cat /run/secrets/postgres_password) psql -h 127.0.0.1 -U agentprobe -d agentprobe -v ON_ERROR_STOP=1 -Atqc "SELECT 1" | grep -qx 1']
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: credentials
+              mountPath: /run/secrets
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: postgres-data
+        - name: credentials
+          secret:
+            secretName: agentprobe-credentials
+            defaultMode: 0444

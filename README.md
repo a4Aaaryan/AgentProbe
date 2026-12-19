@@ -1,8 +1,22 @@
 # AgentProbe
 
-Framework-independent execution and observable traces for tool-using agents.
-Python 3.11+. Infrastructure is developed on `core`; the next account continues
-sequentially with evaluation. See [implementation_plan.md](implementation_plan.md).
+AgentProbe runs tool-using agents in isolated retail simulations and records
+auditable execution traces. Python 3.11+. Infrastructure is developed on `core`;
+minimal evaluation algorithms are the next milestone. See
+[implementation_plan.md](implementation_plan.md).
+
+```mermaid
+flowchart LR
+    CLI[Execution CLI] --> Native[Standalone engine]
+    Native --> Local[Private SQLite and local JSONL]
+    CLI --> PG[(PostgreSQL tasks, attempts, results)]
+    PG -->|outbox task references| Redis[(Redis Streams)]
+    Redis --> Workers[Offline worker processes or pods]
+    Workers --> Envs[Private SQLite per attempt]
+    Workers -->|fenced result commit| PG
+    PG -->|on-demand CLI export| JSONL[RunRecord JSONL]
+    JSONL --> Next[Future evaluation algorithms]
+```
 
 ```powershell
 python -m venv .venv
@@ -36,3 +50,36 @@ and exportable on demand. PostgreSQL leases, fenced recovery, bounded retries an
 schema upgrades are covered by real-service/process-termination tests. The
 [offline scalability experiments](docs/core/scalability.md) use repeated equivalent
 workloads; paid distributed execution is disabled.
+
+Verified recovery includes PostgreSQL-time leases/heartbeats, stale-worker fencing,
+duplicate delivery, abandoned attempts, Redis message loss, bounded infrastructure
+retries/exhaustion, schema upgrades, graceful drain and actual process termination
+before execution completion and after commit/before acknowledgement. Execution
+is at least once; committed logical results are unique. Trusted Python adapters
+are not a hardened sandbox. See the [handoff](docs/core/handoff.md) for CI evidence.
+
+Three repeated offline measurements per worker count, 48 tasks per batch:
+
+| Workload | 1 worker (tasks/s) | 2 workers | 4 workers | 4-worker speedup |
+| --- | ---: | ---: | ---: | ---: |
+| CPU-oriented retail execution | 4.630 | 4.472 | 3.863 | 0.834x |
+| Retail + simulated I/O | 2.078 | 3.719 | 3.848 | 1.852x |
+
+The CPU-oriented workload did not scale under the measured shared-service limits.
+These results do not predict hosted LLM performance. Full resources, raw evidence
+and limitations are in the [benchmark report](docs/core/scalability.md).
+
+The minimal kind deployment uses the same distributed image and CLI, configurable
+worker replicas, single-instance persistent Redis/PostgreSQL, Secret references,
+probes and resource limits. With Docker, kind v0.33.0 and kubectl v1.37.0 installed:
+
+```text
+python deploy/verify_kind.py --cluster-name agentprobe-demo --keep-cluster
+kind delete cluster --name agentprobe-demo
+```
+
+The demonstration checks one-to-three-worker scaling, active-work forced failure
+and lease recovery, graceful shutdown and PostgreSQL persistence across pod
+recreation. Real cluster CI is pending for this revision; no production-readiness
+claim. Exact manual startup, submission/export, demonstration and cleanup commands
+are in [Kubernetes usage](docs/core/kubernetes.md).

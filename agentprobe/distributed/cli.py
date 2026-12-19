@@ -84,7 +84,8 @@ def publish(limit: Annotated[int, typer.Option(min=1)] = 1000):
 
 @app.command()
 def worker(concurrency: Annotated[int, typer.Option(min=1)] = 1,
-           idle_exit: Annotated[float | None, typer.Option(min=.01)] = None):
+           idle_exit: Annotated[float | None, typer.Option(min=.01)] = None,
+           worker_id: str | None = None):
     """Consume offline tasks; SIGINT/SIGTERM drains active work."""
     async def operation():
         from agentprobe.cli import shutdown_signals
@@ -95,7 +96,7 @@ def worker(concurrency: Annotated[int, typer.Option(min=1)] = 1,
         try:
             with shutdown_signals(stop):
                 return await run_workers(store, queue, concurrency=concurrency,
-                                         idle_exit_seconds=idle_exit, stop_event=stop)
+                                         idle_exit_seconds=idle_exit, stop_event=stop, worker_id=worker_id)
         finally:
             await queue.close()
     typer.echo(json.dumps(perform(operation), sort_keys=True))

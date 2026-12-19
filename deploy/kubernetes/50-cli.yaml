@@ -1,0 +1,62 @@
+# An exec-only utility pod for the existing CLI. No listener or application service.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: agentprobe-cli
+  namespace: agentprobe
+  labels:
+    app: agentprobe-cli
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Always
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    fsGroup: 10001
+  containers:
+    - name: cli
+      image: agentprobe:distributed
+      imagePullPolicy: IfNotPresent
+      command: [python, -c, "import time; time.sleep(2147483647)"]
+      envFrom:
+        - configMapRef:
+            name: agentprobe-config
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 256Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]
+      readinessProbe:
+        exec:
+          command: [python, /health/check.py]
+        periodSeconds: 5
+        timeoutSeconds: 8
+        failureThreshold: 3
+      volumeMounts:
+        - name: credentials
+          mountPath: /run/secrets
+          readOnly: true
+        - name: health
+          mountPath: /health
+          readOnly: true
+        - name: temporary
+          mountPath: /tmp
+  volumes:
+    - name: credentials
+      secret:
+        secretName: agentprobe-credentials
+        defaultMode: 0440
+    - name: health
+      configMap:
+        name: agentprobe-health
+    - name: temporary
+      emptyDir:
+        sizeLimit: 128Mi

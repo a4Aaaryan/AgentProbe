@@ -31,7 +31,7 @@ jobs:
       - name: Install package and offline test dependencies
         run: python -m pip install ".[dev]"
       - name: Ruff
-        run: python -m ruff check agentprobe tests/core examples/retail_agent docs/core/generate_contract_artifacts.py docker
+        run: python -m ruff check agentprobe tests/core examples/retail_agent docs/core/generate_contract_artifacts.py docker deploy
       - name: Offline unit, integration and published schema checks
         run: python -m pytest -q tests/core
       - name: Installed CLI smoke test
@@ -74,3 +74,35 @@ jobs:
           path: |
             runs/agentprobe-dist-*/actual-runs.jsonl
             runs/agentprobe-dist-*/status.json
+
+  kind-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned kind and kubectl from official releases
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64 -o "$RUNNER_TEMP/kind"
+          curl -fsSL --retry 3 https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64.sha256sum -o "$RUNNER_TEMP/kind.sha256sum"
+          expected=$(cut -d ' ' -f 1 "$RUNNER_TEMP/kind.sha256sum")
+          echo "$expected  $RUNNER_TEMP/kind" | sha256sum --check
+          curl -fsSL --retry 3 https://dl.k8s.io/release/v1.37.0/bin/linux/amd64/kubectl -o "$RUNNER_TEMP/kubectl"
+          curl -fsSL --retry 3 https://dl.k8s.io/release/v1.37.0/bin/linux/amd64/kubectl.sha256 -o "$RUNNER_TEMP/kubectl.sha256"
+          echo "$(cat "$RUNNER_TEMP/kubectl.sha256")  $RUNNER_TEMP/kubectl" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/kind" "$RUNNER_TEMP/kubectl"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Actual kind deployment, scaling, forced recovery, graceful drain and persistence
+        run: python deploy/verify_kind.py
+      - name: Save actual Kubernetes acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kind-execution-evidence
+          if-no-files-found: ignore
+          path: |
+            runs/agentprobe-kind-*/evidence.json
+            runs/agentprobe-kind-*/actual-runs.jsonl

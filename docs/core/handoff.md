@@ -1,8 +1,9 @@
 # AgentProbe core handoff
 
 Updated: 19 December 2026. Branch: `core`. Continue sequentially from this branch;
-do not merge into main. Current authorized batch: Stage 7B and Stage 7C.
-Stages 7B/7C are complete; paused for independent verification. Kubernetes is not authorized.
+do not merge into main. Current authorized batch: Stage 8 only, then stop.
+Stages 7B/7C passed independent review at fc60f3d. Minimal kind deployment and
+actual cluster acceptance are in progress; no new architecture or tuning.
 Inherit the latest tested implementation.
 
 ## Exact checkpoints and stage status
@@ -45,7 +46,7 @@ out revision. [work-summary.md](work-summary.md) describes Stages 0–4 in detai
 | 7A: distributed queue/storage | Completed; real services and two independent worker containers verified |
 | 7B: recovery/correctness | Completed; native and all nine real-service CI jobs passed |
 | 7C: measured scalability | Completed; eighteen repeated samples, measured evidence committed |
-| 8: Kubernetes | Not started |
+| 8: Kubernetes | Minimal kind manifests/test implemented; actual cluster CI pending |
 
 No evaluation algorithms, golden dataset, analytics implementation or dashboard
 were added. No Marico repository was accessed or modified.

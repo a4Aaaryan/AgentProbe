@@ -1,0 +1,54 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agentprobe-config
+  namespace: agentprobe
+data:
+  AGENTPROBE_REDIS_HOST: redis
+  AGENTPROBE_POSTGRES_HOST: postgres
+  AGENTPROBE_POSTGRES_USER: agentprobe
+  AGENTPROBE_POSTGRES_DB: agentprobe
+  AGENTPROBE_REDIS_PASSWORD_FILE: /run/secrets/redis_password
+  AGENTPROBE_POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+  AGENTPROBE_QUEUE_NAMESPACE: kind-demo
+  AGENTPROBE_DIST_LEASE_SECONDS: "30"
+  AGENTPROBE_DIST_HEARTBEAT_SECONDS: "8"
+  AGENTPROBE_DIST_MAX_ATTEMPTS: "3"
+  AGENTPROBE_DIST_RETRY_BASE_SECONDS: "1"
+  AGENTPROBE_DIST_RETRY_CAP_SECONDS: "30"
+  AGENTPROBE_DIST_RECONCILE_SECONDS: "5"
+  AGENTPROBE_DIST_REPUBLISH_SECONDS: "30"
+  AGENTPROBE_DIST_PENDING_IDLE_MS: "1000"
+  AGENTPROBE_DIST_SERVICE_RETRIES: "3"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agentprobe-health
+  namespace: agentprobe
+data:
+  check.py: |
+    import asyncio
+    import sys
+    from agentprobe.distributed.settings import store_from_env, queue_from_env
+
+    async def check():
+        queue = queue_from_env()
+        try:
+            await queue.client.ping()
+            async with await store_from_env().connect() as connection:
+                await connection.execute("SELECT 1")
+        finally:
+            await queue.close()
+
+    async def main():
+        for attempt in range(60 if "--wait" in sys.argv else 1):
+            try:
+                await asyncio.wait_for(check(), timeout=6)
+                return
+            except Exception:
+                if "--wait" not in sys.argv or attempt == 59:
+                    raise SystemExit("Supporting services are not ready") from None
+                await asyncio.sleep(2)
+
+    asyncio.run(main())
