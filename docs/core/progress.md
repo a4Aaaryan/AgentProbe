@@ -135,3 +135,20 @@
   in the explicit distributed suite. Downloaded artifact SHA-256 matched GitHub;
   all twelve exported records validated locally and showed two executing worker
   slots. One actual export is docs/core/examples/distributed-run.json.
+ 
+## Stage 7B
+
+- Preserved the approved architecture and frozen evaluator contracts. Added
+  transactional schema 1-to-2 migration, PostgreSQL-time leases and heartbeats,
+  generation/UUID fencing, concurrent abandoned-task recovery, Redis pending
+  reclaim, bounded republication after Redis data loss, terminal-only stream
+  cleanup and bounded infrastructure retries with explicit exhaustion/evidence.
+- CI 50486029069 at bd68b81ac3b1d6557e4f8e4cea10d39f607d7d9b passed real
+  container/service acceptance: 76 standard container tests (18 service skips),
+  25 distributed tests including three actual process kills, and two independent
+  worker containers committing twelve unique logical records. One existing
+  Windows rate-cancellation test failed on floating-point timing; its clock and
+  wait coordination are now deterministic. No completed execution code rewrite.
+- Final native checks: 75 passed / 20 skipped, Ruff and dependency checks pass.
+  The additional infrastructure RunRecord evidence regression awaits the next
+  real-service CI run. Stage 7C starts only after the final 7B workflow is green.

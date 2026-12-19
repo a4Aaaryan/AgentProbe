@@ -4,10 +4,10 @@ Updated: 19 December 2026.
 
 ## Current status
 
-Stages 0–6 have been implemented, committed and pushed to `core`. The revised
-two-stage batch completed Stage 5 (execution CLI, CI and verification) and Stage 6
-(Docker/Compose). Current batch: Stage 6.1 corrections followed by Stage 7A;
-stop before Stage 7B. Development is sequential from the latest tested core.
+Stages 0–7A are approved, committed and pushed to `core`. The current authorized
+batch is Stage 7B recovery/correctness followed by Stage 7C measurements, then
+pause for independent verification. Stage 7B is implemented with real-service CI
+in progress. Kubernetes is outside this batch. Development remains sequential.
 
 The latest tested implementation commit is:
 
@@ -252,7 +252,7 @@ interfaces, verification evidence and the explicit Stage 7B recovery gaps.
 | 6 | Lightweight non-root Docker image and Compose services with resource controls | Completed and verified on Ubuntu CI; local Docker unavailable |
 | 6.1 | Live quota/provenance corrections and authenticated service persistence | Completed and verified in CI |
 | 7A | Redis task references, PostgreSQL unique logical results and on-demand exports | Completed and verified in CI |
-| 7B | Leases, retries, abandoned-task/stale-worker/outage recovery tests | Not started |
+| 7B | Leases, retries, abandoned-task/stale-worker/outage recovery tests | Implemented; real-service CI in progress |
 | 7C | Equivalent-workload 1/2/4/(optional 8)-worker benchmarks | Not started |
 | 8 | Local kind/Minikube deployment manifests, probes, secrets, resources and cluster validation | Not started |
 
@@ -289,4 +289,4 @@ batches, fresh-install checks and CI passed; export/recovery protections and
 tests were added, but the original cause was not established. See the handoff
 for this and other remaining limitations.
 
-Stages 6.1 and 7A are complete. Work is paused before Stage 7B for user review.
+Stages 6.1 and 7A are approved. The authorized Stage 7B/7C batch is in progress.

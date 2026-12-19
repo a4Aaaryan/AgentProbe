@@ -1,8 +1,9 @@
 # AgentProbe core handoff
 
 Updated: 19 December 2026. Branch: `core`. Continue sequentially from this branch;
-do not merge into main. Current authorized batch: Stage 6.1 and Stage 7A.
-Stop before Stage 7B for user review. Inherit the latest tested implementation.
+do not merge into main. Current authorized batch: Stage 7B and Stage 7C.
+Stop after Stage 7C for independent verification; Kubernetes is not authorized.
+Inherit the latest tested implementation.
 
 ## Exact checkpoints and stage status
 
@@ -37,7 +38,7 @@ out revision. [work-summary.md](work-summary.md) describes Stages 0–4 in detai
 | 6: Docker/Compose | Completed and verified on Ubuntu CI; local Docker unavailable |
 | 6.1: targeted corrections | Completed; quotas/provenance and real authenticated service persistence verified |
 | 7A: distributed queue/storage | Completed; real services and two independent worker containers verified |
-| 7B: recovery/correctness | Not started; next user-authorized milestone |
+| 7B: recovery/correctness | Implemented; real-service CI in progress |
 | 7C: measured scalability | Not started; no benchmark claims |
 | 8: Kubernetes | Not started |
 

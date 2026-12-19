@@ -148,14 +148,21 @@ async def test_lost_redis_stream_is_reconciled_from_postgres(services, case):
     assert status["committed_results"] == status["execution_attempts"] == 3
 
 
-async def test_retry_exhaustion_preserves_evidence_and_finishes_batch(services, case):
+@pytest.mark.parametrize("failure", ["exception", "engine"])
+async def test_retry_exhaustion_preserves_evidence_and_finishes_batch(services, case, failure):
     from agentprobe.distributed.worker import run_workers
+    from agentprobe.engine.runner import _run_case
     store, queue = services
     store.policy = replace(store.policy, max_attempts=2)
     task = (await submit(services, case))[0]
 
     async def broken(*args, **kwargs):
-        raise OSError("private diagnostic must not enter generic CLI output")
+        if failure == "exception":
+            raise OSError("private diagnostic must not enter generic CLI output")
+        run = await _run_case(*args, **kwargs)
+        run.execution_status = "infrastructure_error"
+        run.failure_classification = "final_snapshot_failed"
+        return run
 
     await run_workers(store, queue, idle_exit_seconds=1, execute=broken)
     status = await store.status(task.batch_id)
@@ -164,7 +171,12 @@ async def test_retry_exhaustion_preserves_evidence_and_finishes_batch(services, 
     assert status["committed_results"] == 0
     async with await store.connect() as connection:
         rows = await (await connection.execute("SELECT state,diagnostics,evidence FROM agentprobe_attempts WHERE task_id=%s", (task.task_id,))).fetchall()
-    assert all(row["state"] == "infrastructure_failed" and row["evidence"] == {"exception_type": "OSError"} for row in rows)
+    assert all(row["state"] == "infrastructure_failed" for row in rows)
+    if failure == "exception":
+        assert all(row["evidence"] == {"exception_type": "OSError"} for row in rows)
+    else:
+        assert all(row["evidence"]["failure_classification"] == "final_snapshot_failed"
+                   and row["evidence"]["trace_events"] for row in rows)
 
 
 async def test_agent_failure_is_committed_without_infrastructure_retry(services, case):

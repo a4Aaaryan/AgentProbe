@@ -71,10 +71,16 @@ async def test_rate_wait_releases_lock_and_recovers_window():
 
 
 async def test_rate_wait_can_be_cancelled_without_charge():
-    governor = LocalGovernor(1, requests_per_minute=1)
+    waiting = asyncio.Event()
+
+    async def wait(seconds):
+        waiting.set()
+        await asyncio.Event().wait()
+
+    governor = LocalGovernor(1, requests_per_minute=1, clock=lambda: 0.0, sleep=wait)
     await governor.reserve("a", .01, 50)
     task = asyncio.create_task(governor.reserve("b", .01, 50))
-    await asyncio.sleep(0)
+    await waiting.wait()
     task.cancel()
     with pytest.raises(asyncio.CancelledError):
         await task
