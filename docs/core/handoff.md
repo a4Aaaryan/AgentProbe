@@ -9,7 +9,10 @@ Inherit the latest tested implementation.
 
 Latest implementation commit, verified natively and by all nine CI jobs:
 
-`c538281f3d5d8598652dfa172db26f26e98af485`
+`50c0afb96cfd71537dec589cdf1bcae3ad16061a` (Stage 7B)
+
+Stage 7C benchmark harness: `9d879776226dcb8670f0c687c025cd4ca87bc4af`.
+Measurements/CI for that harness are in progress.
 
 Final Stage 6.1 correction checkpoint:
 
@@ -38,8 +41,8 @@ out revision. [work-summary.md](work-summary.md) describes Stages 0–4 in detai
 | 6: Docker/Compose | Completed and verified on Ubuntu CI; local Docker unavailable |
 | 6.1: targeted corrections | Completed; quotas/provenance and real authenticated service persistence verified |
 | 7A: distributed queue/storage | Completed; real services and two independent worker containers verified |
-| 7B: recovery/correctness | Implemented; real-service CI in progress |
-| 7C: measured scalability | Not started; no benchmark claims |
+| 7B: recovery/correctness | Completed; native and all nine real-service CI jobs passed |
+| 7C: measured scalability | Harness implemented; repeated measurements in progress |
 | 8: Kubernetes | Not started |
 
 No evaluation algorithms, golden dataset, analytics implementation or dashboard
@@ -102,7 +105,7 @@ it does not grade task success.
 
 ## Actual validation and compatibility fixture
 
-- Current native Windows/Python 3.12 suite: **74 passed, 6 skipped**. Five tests
+- Current native Windows/Python 3.12 suite: **75 passed, 20 skipped**. Nineteen tests
   require real services and one sends real POSIX SIGTERM. All are exercised in
   the explicit Linux CI/container workflows rather than simulated locally.
 - Ruff passed for core modules, tests, examples, contract artifact generator and
@@ -131,13 +134,23 @@ it does not grade task success.
   tested. This is correctness evidence, not a throughput benchmark.
 - Detailed Stage 7A logs: 75 passed / 5 service tests skipped in the standard
   Linux container; 11 passed in the explicit distributed suite (six identity/import
-  tests plus five real-service tests). Native Windows remains 74 passed / 6 skipped.
+  tests plus five real-service tests). Those counts are historical Stage 7A evidence.
 - CI artifact `distributed-execution-evidence` in that Stage 7A run contains
   actual PostgreSQL-exported `actual-runs.jsonl` and `status.json`. These are
   real distributed compatibility inputs in addition to the committed native
   example below. The archive was downloaded and checked against GitHub's SHA-256;
   all twelve records validated locally, with two distinct executing worker slots.
   Downloaded full evidence stays under ignored runs/stage7a-ci-evidence/.
+- [Stage 7B CI 50486297411](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50486297411)
+  passed all nine jobs: eight native matrix jobs plus Docker acceptance. The
+  standard Linux image passed 76 tests (19 service skips); the distributed suite
+  passed 26 tests, including actual worker-process kills at claim, execution and
+  post-commit/pre-ACK, real Redis/PostgreSQL network interruptions, expiry and
+  stale-owner fencing, concurrent recovery, Redis stream loss, failed attempt
+  evidence/exhaustion, terminal-only cleanup, populated schema upgrade and drain.
+  Independent worker containers again committed twelve unique logical records.
+  One older Windows cancellation test exposed floating-point timing; a controlled
+  clock and explicit wait signal now make the test deterministic.
 
 Actual engine-generated artifact:
 [examples/executed-run.json](examples/executed-run.json), run ID
@@ -197,12 +210,22 @@ unique immutable logical results, normal-path post-commit ACK, bounded concurren
 offline consumers and explicit streaming JSONL export. Each attempt uses its own
 SQLite environment; standalone RunStore is unchanged and never shared by workers.
 
-Stage 7B is not implemented: no expiring leases, abandoned-task reconciliation,
-automated execution retries or outage recovery loops. A hard-killed attempt or
-a duplicate encountered while its peer runs may remain pending/running until
-Stage 7B adds recovery. Do not claim exactly-once execution or deploy this as a
-recovery-complete scheduler. Unique committed results are a separate guarantee.
-Stage 7C benchmarks and Stage 8 remain unstarted. Stop here for user review.
+Stage 7B adds PostgreSQL-time leases/heartbeats, generation/UUID fencing,
+concurrent abandoned-task recovery, Redis pending reclaim and terminal ACK/cleanup,
+and periodic bounded PostgreSQL reconciliation even after published Redis work
+vanishes. Infrastructure retries have backoff and explicit exhausted tasks;
+failed RunRecords/exception types remain attempt evidence. Agent mistakes are
+final execution records, not infrastructure retry triggers. Batch `finished`
+includes exhausted tasks. Temporary service calls have bounded retries; prolonged
+outages exit safely, requiring another/restarted worker. Delivery/execution is
+at least once; unique committed results do not establish exactly-once execution.
+
+Schema version 2 upgrades Stage 7A data transactionally, without deleting volumes.
+Stop old Stage 7A workers and back up PostgreSQL before `distributed init`;
+mixed old/new workers are unsupported. Recovery configuration and exact boundaries
+are in [distributed.md](distributed.md). Stage 7C measurements use the committed
+[experiment method](scalability.md); no results are claimed until collected.
+Stage 8 is not authorized. Stop after 7C for independent verification.
 
 Paid distributed execution must remain disabled until a reliable, tested global
 budget/rate coordinator exists. Preserve the single-process LocalGovernor and
@@ -237,10 +260,12 @@ execution and targets a local kind/Minikube cluster suitable for a 16 GB laptop.
   byte-based reservation is not a universal tokenization/billing guarantee.
 - Container builds, native behavior, authenticated service persistence and real
   distributed normal-path execution passed Ubuntu CI. Local Windows Docker
-  Desktop and cluster deployment remain unverified. No throughput/scaling or
-  crash/lease/outage recovery claims follow from this acceptance run.
-- Stage 7A has no abandoned-work recovery, automatic execution retries or
-  connection pool. Dependency errors exit the worker with work unacknowledged.
+  Desktop and cluster deployment remain unverified. Stage 7B recovery tests passed
+  remotely; throughput/scaling measurements are a separate Stage 7C experiment.
+- No connection pool is implemented. Prolonged dependency failure exits after
+  bounded retries, leaving work for another/restarted worker. Heartbeat loss
+  cancels cooperative work and stale commits remain fenced. Hard-killed processes
+  lose in-memory traces; attempt identity/expiry diagnosis remain durable.
   Do not delete pending streams or manually overwrite committed logical results.
 - The safeguarded live variant is prompt-based only; deterministic environment
   checks are common to all variants. Rate limits are configurable and temporary
@@ -271,26 +296,19 @@ task correctness, and null usage/cost must remain unknown.
 1. Check out the latest core commit and rerun native tests/CLI smoke commands.
 2. Inspect the latest Docker CI result and run `python docker/verify.py` locally.
    Resolve any actual container failures before moving to distributed execution.
-3. Wait for user authorization, then implement Stage 7B: lease expiry/renewal,
-   fenced recovery, bounded retries and reconciliation. Reuse the existing
-   PostgreSQL generation/owner checks, immutable commits and outbox. Keep paid
-   distributed execution disabled until global controls are genuinely tested.
-4. Test duplicate delivery, termination during execution and after commit/before
-   ACK, expired leases, concurrent recovery, stale commits, Redis/PostgreSQL
-   temporary outages, isolation and permanent failure/retry exhaustion.
-5. Benchmark identical offline workloads with 1, 2, 4 and optionally 8 workers;
-   report measured counts, time, throughput, speedup, errors/recovery and hardware.
-6. Only then implement/test local Kubernetes with scaling and pod-termination
-   recovery. Before external-agent/Marico integration add configurable trace
-   redaction and synthetic-data privacy checks. Stop after the next authorized
-   two/three-stage batch. Evaluation/dashboard integration is separate work.
+3. Complete and independently verify Stage 7C measured evidence, then pause.
+   Keep paid distributed execution disabled. Do not start Kubernetes, Prometheus,
+   Grafana or Helm in this batch.
+4. The evaluation engine, dataset and scientific benchmarks are the next major
+   development priority. The next account inherits the latest tested core and
+   consumes frozen RunRecords; infrastructure fixtures are not a golden dataset.
+5. Kubernetes requires later explicit authorization and actual local scaling/pod
+   recovery verification. Before external-agent/Marico integration add configurable
+   trace redaction and synthetic-data privacy checks.
 
 ## Verification update
 
-Latest implementation `c538281f3d5d8598652dfa172db26f26e98af485` passed the
-remote nine-job workflow and local native checks. Only this handoff and matching
-documentation updates follow it; those contain no execution changes. All
-deliverable source and documentation are committed/pushed at the final handoff;
-ignored local verification artifacts remain under runs/. Unverified work is
-limited to the explicitly listed environments/features. Stage 7A is committed;
-Stage 7B/7C/8 have not started. Work is paused before Stage 7B.
+Stage 7B at `50c0afb96cfd71537dec589cdf1bcae3ad16061a` passed the full nine-job
+workflow and native checks. Stage 7C measurements are in progress from the
+independent benchmark harness commit listed above. No branch merge, paid run,
+evaluation implementation or Kubernetes deployment has been performed.

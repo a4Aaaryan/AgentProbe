@@ -108,7 +108,7 @@ async def sample(case, workers, repetitions, round_index, output):
                 r.body->>'execution_status' AS execution_status,
                 r.body#>'{metadata,benchmark}' AS timing,
                 r.body#>>'{metadata,distributed,worker_id}' AS worker_id,
-                jsonb_array_length(r.body#>'{final_state,orders}') AS orders,
+                (SELECT COUNT(*)::int FROM jsonb_object_keys(r.body#>'{final_state,orders}')) AS orders,
                 (r.body#>>'{final_state,inventory,retailer-1,product-1}')::int AS stock,
                 r.body->>'seed' AS seed FROM agentprobe_results r JOIN agentprobe_tasks t USING(task_id)
                 WHERE t.batch_id=%s ORDER BY t.repetition_index""", (namespace,))).fetchall()

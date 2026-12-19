@@ -32,5 +32,7 @@ and persistent-result checks.
 
 Optional offline distribution uses Redis Streams and PostgreSQL; see
 [distributed queue/storage](docs/core/distributed.md). Logical results are unique
-and exportable on demand. Automated crash/lease/outage recovery is the next
-milestone; paid distributed execution is disabled.
+and exportable on demand. PostgreSQL leases, fenced recovery, bounded retries and
+schema upgrades are covered by real-service/process-termination tests. The
+[offline scalability experiments](docs/core/scalability.md) use repeated equivalent
+workloads; paid distributed execution is disabled.

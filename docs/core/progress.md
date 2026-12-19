@@ -152,3 +152,17 @@
 - Final native checks: 75 passed / 20 skipped, Ruff and dependency checks pass.
   The additional infrastructure RunRecord evidence regression awaits the next
   real-service CI run. Stage 7C starts only after the final 7B workflow is green.
+- Final Stage 7B checkpoint 50c0afb96cfd71537dec589cdf1bcae3ad16061a passed
+  all nine jobs in CI 50486297411: 76 standard container tests, 26 distributed
+  tests, authenticated service persistence and independent-container acceptance.
+
+## Stage 7C
+
+- Committed the repeated 1/2/4-process offline measurement harness independently
+  at 9d879776226dcb8670f0c687c025cd4ca87bc4af, after Stage 7B passed. Native
+  workload smoke verified twelve orders and final stock eight for both actual
+  retail execution and the separately labelled simulated-I/O workload.
+- First benchmark CI 50487255814 passed all native and recovery/container steps;
+  warmup executed, then report extraction failed because the SQL query treated
+  the canonical orders map as an array. Corrected extraction to count object keys.
+  No scaling result is claimed from this failed experiment.

@@ -6,14 +6,15 @@ Updated: 19 December 2026.
 
 Stages 0–7A are approved, committed and pushed to `core`. The current authorized
 batch is Stage 7B recovery/correctness followed by Stage 7C measurements, then
-pause for independent verification. Stage 7B is implemented with real-service CI
-in progress. Kubernetes is outside this batch. Development remains sequential.
+pause for independent verification. Stage 7B passed all nine real-service CI
+jobs; Stage 7C measurements are in progress. Kubernetes is outside this batch.
+Development remains sequential.
 
 The latest tested implementation commit is:
 
-`c538281f3d5d8598652dfa172db26f26e98af485`
+`50c0afb96cfd71537dec589cdf1bcae3ad16061a` (Stage 7B)
 
-A documentation-only checkpoint follows this implementation commit. See
+The Stage 7C harness follows at `9d879776226dcb8670f0c687c025cd4ca87bc4af`. See
 [handoff.md](handoff.md) for exact commands, environment requirements, verification
 evidence and next-account instructions.
 
@@ -159,12 +160,13 @@ Each implemented stage was committed and pushed independently.
 | 6: Docker and Compose | `64bf25101b4abca0670d9f9bcfe9a2e8d4595a77` | 60 passed, 1 skipped locally; 61 passed in container; nine CI jobs passed |
 | 6.1: quotas, provenance and authenticated services | `e7d4438ac5d8939058fc71d6a5cab0b6e5457c0d` | 68 passed, 1 skipped locally; 69 container tests and all nine jobs passed |
 | 7A: queue and PostgreSQL storage | `c538281f3d5d8598652dfa172db26f26e98af485` | 74 passed, 6 skipped locally; real distributed acceptance and all nine CI jobs passed |
+| 7B: fenced recovery and migrations | `50c0afb96cfd71537dec589cdf1bcae3ad16061a` | 75 passed, 20 skipped locally; 76 container and 26 distributed tests, all nine CI jobs passed |
 
 Latest local checks on 19 December 2026 in the Windows/Python 3.12 environment:
 
 ```powershell
 .\.venv\Scripts\python -m pytest -q
-# 74 passed, 6 skipped (five service tests and POSIX shutdown)
+# 75 passed, 20 skipped (nineteen service tests and POSIX shutdown)
 
 .\.venv\Scripts\python -m ruff check agentprobe tests/core examples/retail_agent docs/core/generate_contract_artifacts.py docker
 # All checks passed!
@@ -242,7 +244,41 @@ The downloaded artifact hash matched GitHub; all twelve records validated locall
 and confirmed two executing workers. One actual
 [distributed compatibility record](examples/distributed-run.json) is committed.
 See [distributed.md](distributed.md) and [handoff.md](handoff.md) for commands,
-interfaces, verification evidence and the explicit Stage 7B recovery gaps.
+interfaces and verification evidence. Stage 7B closes the recovery gaps described
+in the historical Stage 7A checkpoint.
+
+## Stage 7B: recovery and correctness
+
+PostgreSQL server-time leases/heartbeats, atomic ownership and increasing
+generation/attempt fencing reject expired/stale workers. Concurrent reconcilers
+recover abandoned attempts; Redis pending entries are reclaimed, completed
+duplicates acknowledged, and missing published deliveries republished from
+authoritative PostgreSQL with bounded scans and intervals. Stream cleanup deletes
+only terminal tasks. Infrastructure retries preserve evidence and use bounded
+backoff with explicit exhausted tasks included in batch completion. Genuine agent
+execution failures are committed without infrastructure retry. Schema version 2
+upgrades populated Stage 7A databases without volume deletion; stop older workers
+and back up before migration. Paid distributed execution remains disabled.
+
+[Stage 7B CI](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50486297411)
+passed all nine jobs. The 26-test distributed suite covers three actual process
+kills (claim, execution, commit-before-ACK), healthy heartbeat retention, stale
+commits/renewals, concurrent recovery, duplicate pending messages, Redis stream
+loss, authenticated dependency network outages, exhaustion/evidence, safe cleanup,
+schema preservation, graceful shutdown and environment isolation. Standard Linux
+container acceptance passed 76 tests; two worker containers again committed twelve
+unique results. An existing Windows cancellation test was made deterministic
+after CI exposed a floating-point timing boundary. At-least-once execution is
+documented; unique logical results do not imply exactly-once external effects.
+
+## Stage 7C: repeated measurements
+
+The [committed experiment method](scalability.md) uses 48 equivalent offline tasks,
+three rounds at 1/2/4 worker processes, alternating execution order, fixed seeds
+and budgets. It includes actual retail/SQLite/snapshot execution and separately
+labelled simulated I/O, records engine/process timing and service/connection
+overhead, and collects hardware/cgroup/Docker resource allocations. Measurements
+are in progress; no speedup claim has been made. No pooling or Kubernetes added.
 
 ## Stage status and remaining work
 
@@ -252,15 +288,16 @@ interfaces, verification evidence and the explicit Stage 7B recovery gaps.
 | 6 | Lightweight non-root Docker image and Compose services with resource controls | Completed and verified on Ubuntu CI; local Docker unavailable |
 | 6.1 | Live quota/provenance corrections and authenticated service persistence | Completed and verified in CI |
 | 7A | Redis task references, PostgreSQL unique logical results and on-demand exports | Completed and verified in CI |
-| 7B | Leases, retries, abandoned-task/stale-worker/outage recovery tests | Implemented; real-service CI in progress |
-| 7C | Equivalent-workload 1/2/4/(optional 8)-worker benchmarks | Not started |
+| 7B | Leases, retries, abandoned-task/stale-worker/outage recovery tests | Completed; all nine CI jobs passed |
+| 7C | Equivalent-workload 1/2/4/(optional 8)-worker benchmarks | Harness committed; measurements in progress |
 | 8 | Local kind/Minikube deployment manifests, probes, secrets, resources and cluster validation | Not started |
 
 Standalone offline execution remains available without Docker or distributed
 services. Docker configuration, locked dependencies, optional supporting services
 and verification instructions are in [docker.md](docker.md). No local container
 builds, Kubernetes deployments or throughput benchmarks have been completed.
-Distributed normal-path tests passed remotely; no scaling measurements are claimed.
+Distributed normal-path and recovery tests passed remotely; scaling experiments
+are in progress in the separate Stage 7C harness.
 
 ## Current limitations and sequential handoff
 
@@ -275,7 +312,7 @@ Distributed normal-path tests passed remotely; no scaling measurements are claim
 - API cost controls depend on configured pricing and safe request bounds. The
   byte-based input allowance is not a universal tokenizer or billing guarantee.
 - Independent distributed workers now support post-commit ACK and unique logical
-  results. Lease/retry/crash/outage recovery remains Stage 7B. Shared paid rate
+  results, expiring leases, fenced recovery and bounded retries. Shared paid rate
   limits/budgets are unimplemented, so paid distributed work is disabled.
 - The SQLite simulator prioritizes atomic snapshots over large-catalog query
   performance. The current test suite is offline and has been run locally on
