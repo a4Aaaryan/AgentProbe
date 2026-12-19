@@ -108,3 +108,20 @@
   and default PostgreSQL loopback trust; host auth is now explicit SCRAM.
 - Final accounting regression keeps aggregate cost/usage unknown after a sent
   request receives 429. Native suite: 68 passed, 1 skipped; Ruff passed.
+- Final Stage 6.1 checkpoint e7d4438ac5d8939058fc71d6a5cab0b6e5457c0d passed
+  all nine jobs in CI 50474610166: 69 container tests plus authenticated service
+  health/connectivity/recreation persistence and the eight native matrix jobs.
+
+## Stage 7A
+
+- Stable batch/case/configuration/repetition logical identities, separate attempt
+  UUIDs, PostgreSQL unique immutable results, durable submission outbox and Redis
+  Streams task references. Independent offline reference workers use isolated
+  SQLite environments; shared storage never uses the local RunStore.
+- Optional CLI/image/profile for submit/init/publish/worker/status/export.
+  Exports stream from durable PostgreSQL on demand, never after every result.
+- Paid/provider-backed distributed tasks rejected. Lease expiry, automated
+  abandoned-task recovery, execution retries and the full failure matrix remain 7B.
+- Local before service CI: 74 passed, 6 skipped (five service tests and POSIX
+  shutdown); Ruff/pip check passed. Real service/independent-container outcomes
+  are recorded after the Stage 7A CI run, not inferred from local mocks.

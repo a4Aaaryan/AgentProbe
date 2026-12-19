@@ -20,8 +20,10 @@ from agentprobe.engine import run_batch
 from agentprobe.io import load_cases, load_json, load_runs
 from agentprobe.storage import RunStore
 from agentprobe.provenance import fingerprint
+from agentprobe.distributed.cli import app as distributed_app
 
 app = typer.Typer(no_args_is_help=True, help="Execute agents and export replayable RunRecords.")
+app.add_typer(distributed_app, name="distributed")
 
 
 class Agent(str, Enum):

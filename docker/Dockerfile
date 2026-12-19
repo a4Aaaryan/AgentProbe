@@ -42,5 +42,21 @@ USER 10001:10001
 ENTRYPOINT ["/opt/venv/bin/python", "-m", "pytest"]
 CMD ["-q", "-p", "no:cacheprovider", "tests/core"]
 
-# The default build target is the small execution image, not the test image.
+FROM runtime AS distributed
+USER root
+COPY docker/requirements-distributed.txt /locks/requirements-distributed.txt
+RUN --mount=type=cache,target=/root/.cache/pip python -m pip install --require-hashes -r /locks/requirements-distributed.txt \
+    && python -m pip check
+USER 10001:10001
+CMD ["distributed", "worker", "--concurrency", "1"]
+
+FROM test AS distributed-test
+USER root
+COPY docker/requirements-distributed.txt /locks/requirements-distributed.txt
+RUN --mount=type=cache,target=/root/.cache/pip python -m pip install --require-hashes -r /locks/requirements-distributed.txt \
+    && python -m pip check
+USER 10001:10001
+CMD ["-q", "-p", "no:cacheprovider", "tests/core/distributed"]
+
+# The default build target stays the small native/offline image.
 FROM runtime AS final

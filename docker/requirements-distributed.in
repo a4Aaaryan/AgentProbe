@@ -1,0 +1,5 @@
+-r requirements-runtime.in
+psycopg==3.3.10
+psycopg-binary==3.3.10
+redis==6.4.0
+tzdata==2026.6

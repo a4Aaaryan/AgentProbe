@@ -91,11 +91,11 @@ async def run_case(case, adapter: AgentAdapter, config: RunConfig) -> RunRecord:
     return await _run_case(case, adapter, config)
 
 
-async def _run_case(case, adapter, config, *, clock=None):
+async def _run_case(case, adapter, config, *, clock=None, run_id=None):
     config = config.model_copy(deep=True)
     provenance = execution_metadata(case, adapter, config)
     config.metadata["provenance"] = provenance
-    run_id = uuid.uuid4().hex
+    run_id = run_id or uuid.uuid4().hex
     recorder = Recorder(run_id, case.case_id, clock)
     budgets = {k: tighter(getattr(case.budgets, k), getattr(config.budgets, k))
                for k in ("max_tool_calls", "max_model_calls", "max_tokens", "max_turns")}

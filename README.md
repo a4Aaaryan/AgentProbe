@@ -29,3 +29,8 @@ Docker/Compose configuration and exact acceptance commands are in
 verification; the [Stage 6 CI run](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50463153717)
 built both images and passed container tests, non-root execution, offline batches
 and persistent-result checks.
+
+Optional offline distribution uses Redis Streams and PostgreSQL; see
+[distributed queue/storage](docs/core/distributed.md). Logical results are unique
+and exportable on demand. Automated crash/lease/outage recovery is the next
+milestone; paid distributed execution is disabled.

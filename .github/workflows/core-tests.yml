@@ -49,3 +49,13 @@ jobs:
           python-version: "3.12"
       - name: Real Docker build, container tests, offline batch and persistence
         run: python docker/verify.py
+      - name: Real distributed queue, PostgreSQL and independent workers
+        run: python docker/verify_distributed.py
+      - name: Save actual distributed records and counts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: distributed-execution-evidence
+          path: |
+            runs/agentprobe-dist-*/actual-runs.jsonl
+            runs/agentprobe-dist-*/status.json

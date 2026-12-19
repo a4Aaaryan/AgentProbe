@@ -40,7 +40,7 @@ services:
 
   # Supporting services only: the standalone engine does not connect to them.
   redis:
-    profiles: [supporting]
+    profiles: [supporting, distributed]
     image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     command:
       - sh
@@ -67,7 +67,7 @@ services:
     restart: unless-stopped
 
   postgres:
-    profiles: [supporting]
+    profiles: [supporting, distributed]
     image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
     environment:
       POSTGRES_USER: agentprobe
@@ -90,10 +90,52 @@ services:
     stop_grace_period: 30s
     restart: unless-stopped
 
+  worker:
+    profiles: [distributed]
+    image: agentprobe:distributed
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: distributed
+      args:
+        SOURCE_REVISION: ${AGENTPROBE_SOURCE_REVISION:-unknown}
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    init: true
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+    secrets:
+      - redis_password
+      - postgres_password
+    environment:
+      AGENTPROBE_REDIS_HOST: redis
+      AGENTPROBE_REDIS_PASSWORD_FILE: /run/secrets/redis_password
+      AGENTPROBE_POSTGRES_HOST: postgres
+      AGENTPROBE_POSTGRES_USER: agentprobe
+      AGENTPROBE_POSTGRES_DB: agentprobe
+      AGENTPROBE_POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      AGENTPROBE_QUEUE_NAMESPACE: ${AGENTPROBE_QUEUE_NAMESPACE:-local}
+    command: [distributed, worker, --concurrency, "${AGENTPROBE_WORKER_CONCURRENCY:-1}"]
+    volumes:
+      - distributed-exports:/results
+    cpus: "${AGENTPROBE_WORKER_CPUS:-1.0}"
+    mem_limit: ${AGENTPROBE_WORKER_MEMORY:-512m}
+    pids_limit: 128
+    stop_grace_period: ${AGENTPROBE_STOP_GRACE:-75s}
+    restart: "no"
+
 volumes:
   results:
   redis-data:
   postgres-data:
+  distributed-exports:
 
 secrets:
   redis_password:
