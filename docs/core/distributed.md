@@ -149,6 +149,15 @@ and twelve attempts, then exports/validates the records. It copies actual JSONL
 and status counts into ignored runs/ for CI artifact upload. It measures no speedup.
 Local Docker is unavailable; the recorded CI result establishes real execution.
 
+[CI run 50475982882](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50475982882)
+at `c538281f3d5d8598652dfa172db26f26e98af485` passed all nine jobs, including
+the real distributed integration/independent-worker acceptance step. Artifact
+`distributed-execution-evidence` contains the actual exported JSONL/status counts.
+Logs show 11 distributed-suite tests passed. The archive hash and twelve records
+were also validated locally; two distinct workers executed them. A selected
+actual [distributed RunRecord](examples/distributed-run.json) is committed for
+grader compatibility, using smoke-two-orders from the core smoke fixtures.
+
 Integration coverage includes idempotent batch submission/conflict rejection,
 durable outbox after failed publication, concurrent workers, duplicate messages,
 isolated write environments, immutable committed results, distinct intentional

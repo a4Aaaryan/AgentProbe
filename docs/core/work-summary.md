@@ -11,7 +11,7 @@ stop before Stage 7B. Development is sequential from the latest tested core.
 
 The latest tested implementation commit is:
 
-`64bf25101b4abca0670d9f9bcfe9a2e8d4595a77`
+`c538281f3d5d8598652dfa172db26f26e98af485`
 
 A documentation-only checkpoint follows this implementation commit. See
 [handoff.md](handoff.md) for exact commands, environment requirements, verification
@@ -157,12 +157,14 @@ Each implemented stage was committed and pushed independently.
 | 4: live adapter and limits | `2dd958dd037666afdc1808587ca4b2d1220f4272` | 42 passed |
 | 5: CLI, CI and verification | `8a7fb19ce4df54abd989506ff332af5a5760aeed` | 60 passed, 1 skipped locally; eight CI jobs passed |
 | 6: Docker and Compose | `64bf25101b4abca0670d9f9bcfe9a2e8d4595a77` | 60 passed, 1 skipped locally; 61 passed in container; nine CI jobs passed |
+| 6.1: quotas, provenance and authenticated services | `e7d4438ac5d8939058fc71d6a5cab0b6e5457c0d` | 68 passed, 1 skipped locally; 69 container tests and all nine jobs passed |
+| 7A: queue and PostgreSQL storage | `c538281f3d5d8598652dfa172db26f26e98af485` | 74 passed, 6 skipped locally; real distributed acceptance and all nine CI jobs passed |
 
 Latest local checks on 19 December 2026 in the Windows/Python 3.12 environment:
 
 ```powershell
 .\.venv\Scripts\python -m pytest -q
-# 60 passed, 1 skipped (POSIX-only shutdown test)
+# 74 passed, 6 skipped (five service tests and POSIX shutdown)
 
 .\.venv\Scripts\python -m ruff check agentprobe tests/core examples/retail_agent docs/core/generate_contract_artifacts.py docker
 # All checks passed!
@@ -211,22 +213,56 @@ across two batches with container recreation. All eight native matrix jobs
 passed too. Supporting-service startup and health checks were not exercised.
 See [docker.md](docker.md) for exact Windows/Linux commands.
 
+## Stage 6.1 and Stage 7A
+
+Live quotas now support configurable RPM/TPM and bounded waiting. Requests reserve
+their conservative serialized size plus framing/output allowances instead of
+always charging the 32768-token ceiling. Temporary local/HTTP 429 rate limits are
+distinct from permanent spending exhaustion. Unknown billing is never free.
+Existing metadata records effective variant, prompt hash/version, safe provider
+configuration, token bounds, dataset fingerprint and source revision/code identity.
+The safeguarded variant is prompt-only; seeds do not reproduce hosted responses.
+
+[Stage 6.1 CI](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50474610166)
+passed authenticated Redis/PostgreSQL startup, health, rejected unauthenticated
+access and persistent values after recreation. It found/fixed Redis ACL permissions
+after privilege drop and PostgreSQL loopback host authentication defaults.
+
+Stage 7A adds stable batch/case/configuration/repetition logical identities,
+separate attempt UUIDs, Redis task references, a durable PostgreSQL outbox and
+unique immutable logical results. Each attempt retains an isolated SQLite
+environment; shared results never use local RunStore. Exports stream from durable
+storage explicitly, not after each result. Paid distributed execution is disabled.
+
+[Stage 7A CI](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50475982882)
+passed all nine jobs, including real service integration and two worker containers
+completing twelve logical tasks/attempts after idempotent duplicate submission.
+The valid exported JSONL and status counts are in `distributed-execution-evidence`.
+The downloaded artifact hash matched GitHub; all twelve records validated locally
+and confirmed two executing workers. One actual
+[distributed compatibility record](examples/distributed-run.json) is committed.
+See [distributed.md](distributed.md) and [handoff.md](handoff.md) for commands,
+interfaces, verification evidence and the explicit Stage 7B recovery gaps.
+
 ## Stage status and remaining work
 
 | Stage | Planned work | Status |
 | --- | --- | --- |
 | 5 | Execution CLI, offline core CI, expanded verification and handoff documentation | Completed at `8a7fb19ce4df54abd989506ff332af5a5760aeed` |
 | 6 | Lightweight non-root Docker image and Compose services with resource controls | Completed and verified on Ubuntu CI; local Docker unavailable |
-| 7 | Redis task distribution, PostgreSQL shared storage, recovery tests and 1/2/4/(optional 8)-worker benchmarks; disable paid work until global controls are tested | Not started |
+| 6.1 | Live quota/provenance corrections and authenticated service persistence | Completed and verified in CI |
+| 7A | Redis task references, PostgreSQL unique logical results and on-demand exports | Completed and verified in CI |
+| 7B | Leases, retries, abandoned-task/stale-worker/outage recovery tests | Not started |
+| 7C | Equivalent-workload 1/2/4/(optional 8)-worker benchmarks | Not started |
 | 8 | Local kind/Minikube deployment manifests, probes, secrets, resources and cluster validation | Not started |
 
 Standalone offline execution remains available without Docker or distributed
 services. Docker configuration, locked dependencies, optional supporting services
 and verification instructions are in [docker.md](docker.md). No local container
-builds, distributed execution tests, Kubernetes deployments or throughput
-benchmarks have been completed. No scaling measurements are claimed.
+builds, Kubernetes deployments or throughput benchmarks have been completed.
+Distributed normal-path tests passed remotely; no scaling measurements are claimed.
 
-## Current limitations and Agent B handoff
+## Current limitations and sequential handoff
 
 - The reference agent supports JSON commands and simple inventory requests; it is
   not a general natural-language planner.
@@ -238,8 +274,9 @@ benchmarks have been completed. No scaling measurements are claimed.
   unverified because testing has used mocks only.
 - API cost controls depend on configured pricing and safe request bounds. The
   byte-based input allowance is not a universal tokenizer or billing guarantee.
-- Concurrency is local asyncio execution. Distributed acknowledgements, leases,
-  deduplication, shared rate limits and spending budgets are not implemented yet.
+- Independent distributed workers now support post-commit ACK and unique logical
+  results. Lease/retry/crash/outage recovery remains Stage 7B. Shared paid rate
+  limits/budgets are unimplemented, so paid distributed work is disabled.
 - The SQLite simulator prioritizes atomic snapshots over large-catalog query
   performance. The current test suite is offline and has been run locally on
   Python 3.12; the Stage 5 CI matrix also passed on Python 3.11–3.14 on Linux/Windows.
@@ -252,4 +289,4 @@ batches, fresh-install checks and CI passed; export/recovery protections and
 tests were added, but the original cause was not established. See the handoff
 for this and other remaining limitations.
 
-Current batch: Stage 6.1 and Stage 7A. Stop before Stage 7B for user review.
+Stages 6.1 and 7A are complete. Work is paused before Stage 7B for user review.

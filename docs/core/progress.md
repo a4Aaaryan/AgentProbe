@@ -125,3 +125,13 @@
 - Local before service CI: 74 passed, 6 skipped (five service tests and POSIX
   shutdown); Ruff/pip check passed. Real service/independent-container outcomes
   are recorded after the Stage 7A CI run, not inferred from local mocks.
+- Stage 7A checkpoint c538281f3d5d8598652dfa172db26f26e98af485 passed all nine
+  jobs in CI 50475982882. The real distributed acceptance step succeeded: service
+  integration suite, two independent workers, twelve unique logical results and
+  attempts, duplicate submission and on-demand validated JSONL export. Actual
+  records/status are uploaded as distributed-execution-evidence (artifact 17305425873).
+  No recovery/scaling benchmark is claimed. Stop before Stage 7B.
+- Retrieved logs: 75 passed / 5 skipped in the standard Linux image; 11 passed
+  in the explicit distributed suite. Downloaded artifact SHA-256 matched GitHub;
+  all twelve exported records validated locally and showed two executing worker
+  slots. One actual export is docs/core/examples/distributed-run.json.

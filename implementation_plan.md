@@ -6,6 +6,7 @@ The Final Infrastructure Sprint brief supersedes older conflicting requirements.
 Complete two or three stages per user-authorized batch, then stop for review.
 Current batch: Stage 6.1 and Stage 7A only. Stop before Stage 7B for user review.
 The Post-Stage 6 Verification and Corrections brief is the latest authority.
+Status: Stages 6.1 and 7A delivered and verified; paused before Stage 7B.
 
 ## Collaboration and invariants
 
