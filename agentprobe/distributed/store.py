@@ -14,6 +14,8 @@ from agentprobe.contracts import RunRecord
 from agentprobe.provenance import fingerprint
 
 from .models import TaskSpec
+from .migrations import migrate
+from .recovery import RecoveryPolicy
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS agentprobe_dist_schema (version INT PRIMARY KEY CHECK (version=1));
@@ -54,8 +56,9 @@ class Claim:
 
 
 class PostgresStore:
-    def __init__(self, dsn, **parameters):
+    def __init__(self, dsn, *, policy=None, **parameters):
         self._dsn, self._parameters = dsn, parameters
+        self.policy = policy or RecoveryPolicy()
 
     async def connect(self):
         return await psycopg.AsyncConnection.connect(
@@ -64,9 +67,7 @@ class PostgresStore:
 
     async def initialize(self):
         async with await self.connect() as connection:
-            # Serialize DDL across processes. Only initialization uses this lock.
-            await connection.execute("SELECT pg_advisory_xact_lock(729414735)")
-            await connection.execute(SCHEMA, prepare=False)
+            await migrate(connection, SCHEMA)
 
     async def submit(self, tasks, namespace):
         if not tasks or len({t.batch_id for t in tasks}) != 1 or len({t.task_id for t in tasks}) != len(tasks):
@@ -94,7 +95,8 @@ class PostgresStore:
             async with await self.connect() as connection:
                 row = await (await connection.execute("""SELECT o.task_id FROM agentprobe_outbox o
                     JOIN agentprobe_tasks t USING(task_id) JOIN agentprobe_batches b USING(batch_id)
-                    WHERE o.published_at IS NULL AND b.namespace=%s AND (%s::text IS NULL OR b.batch_id=%s)
+                    WHERE o.published_at IS NULL AND t.state='pending' AND t.retry_at<=clock_timestamp()
+                    AND b.namespace=%s AND (%s::text IS NULL OR b.batch_id=%s)
                     ORDER BY o.task_id LIMIT 1 FOR UPDATE OF o SKIP LOCKED""", (queue.namespace, batch_id, batch_id))).fetchone()
                 if row is None:
                     return count
@@ -113,15 +115,25 @@ class PostgresStore:
                 FOR UPDATE OF t""", (task_id, namespace))).fetchone()
             if row is None:
                 raise ValueError("unknown logical task in this namespace")
-            if row["state"] == "completed":
-                return "completed", None
+            if row["state"] in ("completed", "exhausted"):
+                return row["state"], None
+            if row["state"] == "running":
+                valid = await (await connection.execute("SELECT %s::timestamptz > clock_timestamp() AS valid", (row["lease_until"],))).fetchone()
+                if not valid["valid"]:
+                    await self._expire(connection, row)
+                    return "busy", None
             if row["state"] != "pending":
+                return "busy", None
+            ready = await (await connection.execute("SELECT %s::timestamptz <= clock_timestamp() AS ready", (row["retry_at"],))).fetchone()
+            if not ready["ready"]:
                 return "busy", None
             task = TaskSpec.model_validate(row["payload"])
             attempt_id, generation = str(uuid.uuid4()), row["generation"] + 1
             await connection.execute("""UPDATE agentprobe_tasks SET state='running',owner=%s,
-                active_attempt_id=%s,generation=%s,updated_at=clock_timestamp() WHERE task_id=%s""",
-                (worker_id, attempt_id, generation, task_id))
+                active_attempt_id=%s,generation=%s,updated_at=clock_timestamp(),
+                lease_until=clock_timestamp()+(%s * interval '1 second'),
+                max_attempts=COALESCE(max_attempts,%s) WHERE task_id=%s""",
+                (worker_id, attempt_id, generation, self.policy.lease_seconds, self.policy.max_attempts, task_id))
             await connection.execute("INSERT INTO agentprobe_attempts(attempt_id,task_id,generation,worker_id) VALUES (%s,%s,%s,%s)",
                                      (attempt_id, task_id, generation, worker_id))
             return "claimed", Claim(task, attempt_id, generation, worker_id)
@@ -136,17 +148,92 @@ class PostgresStore:
             raise ValueError("RunRecord does not belong to the claimed logical task")
         async with await self.connect() as connection:
             row = await (await connection.execute("SELECT * FROM agentprobe_tasks WHERE task_id=%s FOR UPDATE", (task.task_id,))).fetchone()
-            if (row is None or row["state"] != "running" or row["owner"] != claim.worker_id
-                    or row["generation"] != claim.generation or str(row["active_attempt_id"]) != claim.attempt_id):
+            if not await self._owns(connection, row, claim):
                 return False
             result = await connection.execute("""INSERT INTO agentprobe_results(task_id,attempt_id,run_id,body)
                 VALUES (%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
                 (task.task_id, claim.attempt_id, run.run_id, Jsonb(run.model_dump(mode="json"))))
             if result.rowcount != 1:
                 return False
-            await connection.execute("UPDATE agentprobe_tasks SET state='completed',updated_at=clock_timestamp() WHERE task_id=%s", (task.task_id,))
+            await connection.execute("UPDATE agentprobe_tasks SET state='completed',lease_until=NULL,updated_at=clock_timestamp() WHERE task_id=%s", (task.task_id,))
             await connection.execute("UPDATE agentprobe_attempts SET state='completed',finished_at=clock_timestamp() WHERE attempt_id=%s", (claim.attempt_id,))
         return True
+
+    async def _owns(self, connection, row, claim):
+        if (row is None or row["state"] != "running" or row["owner"] != claim.worker_id
+                or row["generation"] != claim.generation or str(row["active_attempt_id"]) != claim.attempt_id):
+            return False
+        return (await (await connection.execute("SELECT %s::timestamptz > clock_timestamp() AS valid", (row["lease_until"],))).fetchone())["valid"]
+
+    async def renew(self, claim):
+        async with await self.connect() as connection:
+            result = await connection.execute("""UPDATE agentprobe_tasks SET
+                lease_until=clock_timestamp()+(%s * interval '1 second'),updated_at=clock_timestamp()
+                WHERE task_id=%s AND state='running' AND owner=%s AND generation=%s
+                AND active_attempt_id=%s AND lease_until>clock_timestamp()""",
+                (self.policy.lease_seconds, claim.task.task_id, claim.worker_id, claim.generation, claim.attempt_id))
+            return result.rowcount == 1
+
+    async def _expire(self, connection, row, *, code="lease_expired", evidence=None):
+        exhausted = row["generation"] >= (row["max_attempts"] or self.policy.max_attempts)
+        await connection.execute("""UPDATE agentprobe_attempts SET state=%s,finished_at=clock_timestamp(),
+            diagnostics=%s,evidence=%s WHERE attempt_id=%s""",
+            ("abandoned" if code == "lease_expired" else "infrastructure_failed",
+             Jsonb({"code": code}), Jsonb(evidence) if evidence is not None else None, row["active_attempt_id"]))
+        await connection.execute("""UPDATE agentprobe_tasks SET state=%s,owner=NULL,active_attempt_id=NULL,
+            lease_until=NULL,retry_at=clock_timestamp()+(%s * interval '1 second'),
+            updated_at=clock_timestamp() WHERE task_id=%s""",
+            ("exhausted" if exhausted else "pending", self.policy.backoff(row["generation"]), row["task_id"]))
+        # Reset the outbox only for retryable work; terminal deliveries may be ACKed.
+        if not exhausted:
+            await connection.execute("UPDATE agentprobe_outbox SET published_at=NULL WHERE task_id=%s", (row["task_id"],))
+        return exhausted
+
+    async def fail(self, claim, *, code, evidence=None):
+        """Record infrastructure failure only while the attempt still owns a live lease."""
+        async with await self.connect() as connection:
+            row = await (await connection.execute("SELECT * FROM agentprobe_tasks WHERE task_id=%s FOR UPDATE", (claim.task.task_id,))).fetchone()
+            if not await self._owns(connection, row, claim):
+                return False
+            await self._expire(connection, row, code=code, evidence=evidence)
+            return True
+
+    async def recover_expired(self, namespace, limit=100):
+        async with await self.connect() as connection:
+            rows = await (await connection.execute("""SELECT t.* FROM agentprobe_tasks t
+                JOIN agentprobe_batches b USING(batch_id) WHERE b.namespace=%s AND state='running'
+                AND lease_until<=clock_timestamp() ORDER BY lease_until LIMIT %s FOR UPDATE OF t SKIP LOCKED""",
+                (namespace, limit))).fetchall()
+            for row in rows:
+                await self._expire(connection, row)
+            return len(rows)
+
+    async def reconcile(self, queue, limit=100):
+        """Bounded republication even if a previously published Redis message vanished."""
+        recovered = await self.recover_expired(queue.namespace, limit)
+        count = 0
+        # Lock tasks before outbox rows, matching expiry/failure lock order.
+        async with await self.connect() as connection:
+            rows = await (await connection.execute("""SELECT t.task_id FROM agentprobe_tasks t
+                JOIN agentprobe_batches b USING(batch_id) JOIN agentprobe_outbox o USING(task_id)
+                WHERE b.namespace=%s AND t.state='pending' AND t.retry_at<=clock_timestamp()
+                AND (o.published_at IS NULL OR o.published_at<=clock_timestamp()-(%s * interval '1 second'))
+                ORDER BY o.published_at NULLS FIRST LIMIT %s FOR UPDATE OF t,o SKIP LOCKED""",
+                (queue.namespace, self.policy.republish_seconds, limit))).fetchall()
+            for row in rows:
+                message_id = await queue.publish(row["task_id"])
+                await connection.execute("UPDATE agentprobe_outbox SET published_at=clock_timestamp(),redis_message_id=%s WHERE task_id=%s", (message_id, row["task_id"]))
+                count += 1
+        return {"recovered": recovered, "republished": count}
+
+    async def terminal_ids(self, namespace, task_ids):
+        if not task_ids:
+            return set()
+        async with await self.connect() as connection:
+            rows = await (await connection.execute("""SELECT t.task_id FROM agentprobe_tasks t
+                JOIN agentprobe_batches b USING(batch_id) WHERE b.namespace=%s
+                AND t.task_id=ANY(%s) AND t.state IN ('completed','exhausted')""", (namespace, list(task_ids)))).fetchall()
+            return {row["task_id"] for row in rows}
 
     async def status(self, batch_id):
         async with await self.connect() as connection:
@@ -156,8 +243,13 @@ class PostgresStore:
             attempts = await (await connection.execute("SELECT COUNT(*)::int AS count FROM agentprobe_attempts a JOIN agentprobe_tasks t USING(task_id) WHERE t.batch_id=%s", (batch_id,))).fetchone()
             published = await (await connection.execute("SELECT COUNT(*)::int AS count FROM agentprobe_outbox o JOIN agentprobe_tasks t USING(task_id) WHERE t.batch_id=%s AND o.published_at IS NULL", (batch_id,))).fetchone()
             results = await (await connection.execute("SELECT COUNT(*)::int AS count FROM agentprobe_results r JOIN agentprobe_tasks t USING(task_id) WHERE t.batch_id=%s", (batch_id,))).fetchone()
+            failures = await (await connection.execute("""SELECT COUNT(*)::int AS count FROM agentprobe_attempts a
+                JOIN agentprobe_tasks t USING(task_id) WHERE t.batch_id=%s AND a.state IN ('abandoned','infrastructure_failed')""", (batch_id,))).fetchone()
+        terminal = sum(r["count"] for r in states if r["state"] in ("completed", "exhausted"))
         return {"batch_id": batch_id, "states": {r["state"]: r["count"] for r in states},
                 "total_tasks": sum(r["count"] for r in states), "execution_attempts": attempts["count"],
+                "terminal_tasks": terminal, "finished": terminal == sum(r["count"] for r in states),
+                "infrastructure_failed_attempts": failures["count"],
                 "committed_results": results["count"], "unpublished_tasks": published["count"]}
 
     async def export_jsonl(self, batch_id, destination):

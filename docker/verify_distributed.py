@@ -1,6 +1,6 @@
-"""Real Stage 7A acceptance: PostgreSQL + Redis + independent worker containers.
+"""Real distributed acceptance: PostgreSQL + Redis + recovery + independent workers.
 
-No benchmarks or fault/recovery claims. Docker must be installed; no paid APIs.
+No scalability claims. Docker must be installed; no paid APIs.
 """
 
 import json

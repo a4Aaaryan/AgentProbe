@@ -19,10 +19,16 @@ def namespace():
 
 def store_from_env():
     from .store import PostgresStore
+    from .recovery import RecoveryPolicy
+    from dataclasses import fields
+    defaults = RecoveryPolicy()
+    policy = RecoveryPolicy(**{field.name: field.type(
+        os.environ.get("AGENTPROBE_DIST_" + field.name.upper(), getattr(defaults, field.name)))
+        for field in fields(defaults)})
     dsn = os.environ.get("AGENTPROBE_POSTGRES_DSN", "")
     if dsn:
-        return PostgresStore(dsn)
-    return PostgresStore("", host=os.environ.get("AGENTPROBE_POSTGRES_HOST", "localhost"),
+        return PostgresStore(dsn, policy=policy)
+    return PostgresStore("", policy=policy, host=os.environ.get("AGENTPROBE_POSTGRES_HOST", "localhost"),
                          port=int(os.environ.get("AGENTPROBE_POSTGRES_PORT", "5432")),
                          user=os.environ.get("AGENTPROBE_POSTGRES_USER", "agentprobe"),
                          dbname=os.environ.get("AGENTPROBE_POSTGRES_DB", "agentprobe"),

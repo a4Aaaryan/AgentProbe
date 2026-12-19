@@ -4,9 +4,9 @@ Owner: Account A. Working branch: `core`. The next account will continue
 sequentially from the latest tested commit; parallel development has ended.
 The Final Infrastructure Sprint brief supersedes older conflicting requirements.
 Complete two or three stages per user-authorized batch, then stop for review.
-Current batch: Stage 6.1 and Stage 7A only. Stop before Stage 7B for user review.
-The Post-Stage 6 Verification and Corrections brief is the latest authority.
-Status: Stages 6.1 and 7A delivered and verified; paused before Stage 7B.
+Current batch: Stage 7B and Stage 7C only. Stop before Kubernetes for verification.
+The Post-Stage 7A Verification brief is the latest authority.
+Status: Stages 6.1 and 7A approved; Stage 7B in progress.
 
 ## Collaboration and invariants
 
@@ -130,7 +130,7 @@ SQLite environments per attempt and the native RunStore. Export distributed
 JSONL on demand/after batch, never rebuild it after each result. Provide a tested
 offline submission, multiple-worker, persistence and export path. Commit/push.
 
-## Stage 7B — recovery and correctness (next authorized batch)
+## Stage 7B — recovery and correctness (current authorized batch)
 
 Implement optional Redis-backed distribution with bounded concurrency,
 acknowledgements, leases/recovery, bounded retries, stable task IDs and atomic
@@ -146,6 +146,18 @@ attempts, temporary Redis/PostgreSQL outages, isolation, permanent failures and
 retry exhaustion. A stale/duplicate worker cannot overwrite a logical result.
 Document at-least-once execution; no exactly-once claim. Commit/push independently.
 
+Use PostgreSQL server time for expiring leases and fenced heartbeats/commits.
+Reclaim Redis pending entries, acknowledge completed duplicates and clean up only
+terminal work. Periodically reconcile unfinished PostgreSQL tasks even when a
+previously published Redis delivery vanished, with bounded republication that
+excludes healthy active attempts. Persist infrastructure failure evidence,
+bounded retries/backoff and explicit exhausted tasks; agent behaviour is not a
+retry trigger. Upgrade Stage 7A databases through versioned migrations without
+volume deletion. Include actual process termination at claim/execution and
+post-commit/pre-ACK points, real dependency outages, concurrent recovery,
+heartbeat retention, message loss, cleanup, migration and graceful drain tests.
+Pass native and real-service CI before proceeding to 7C.
+
 ## Stage 7C — measured scalability
 
 Benchmark equivalent reproducible offline workloads with 1, 2, 4 and optionally
@@ -154,6 +166,14 @@ time, throughput/speedup, failures and recovery. Distinguish CPU-heavy from
 simulated I/O-heavy workloads; artificial sleeps alone do not demonstrate
 computational scaling. Never fabricate or extrapolate live LLM scaling.
 Commit/push independently.
+
+Repeat 1/2/4-worker measurements with identical cases/seeds/budgets. Separate
+worker execution from submission/queue/database overhead. Measure connections
+before considering bounded pooling. Report errors and recovery counts as well as
+speedup, CPU/RAM and container limits. Stop after 7C, update summary/handoff and
+await independent verification. Do not start Kubernetes, Prometheus, Grafana,
+Helm or distributed paid execution in this batch. Evaluation engine, dataset and
+scientific benchmarks remain the next major development priority.
 
 ## Stage 8 — local Kubernetes
 

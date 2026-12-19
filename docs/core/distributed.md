@@ -1,10 +1,9 @@
-# Distributed queue and storage: Stage 7A
+# Distributed queue, storage and recovery
 
-This milestone is the offline submission/execution/storage path. Automated
-abandoned-task recovery, expiring leases, bounded execution retries, outage
-handling and the full stale-worker/termination test matrix are Stage 7B. Do not
-use this milestone as a fault-tolerant production scheduler. No scalability
-benchmark or Kubernetes deployment is claimed. No paid distributed execution.
+The Stage 7A architecture is preserved. Stage 7B adds leases, recovery, bounded
+infrastructure retries and transactional schema migration. Native acceptance has
+passed; real-service verification for this revision is pending CI. No scalability
+benchmark or Kubernetes deployment is claimed here. No paid distributed execution.
 
 ## Identity and storage
 
@@ -83,7 +82,9 @@ agentprobe distributed worker --concurrency 2
 Run another worker in an independent process/terminal. Workers normally wait for
 new work. `--idle-exit 2` exits after an empty polling interval of at least two
 seconds, useful for controlled demos. Ctrl+C/SIGTERM drains active deliveries and
-stops taking new ones; a hard kill still requires the Stage 7B recovery work.
+stops taking new ones. A hard kill is recovered after PostgreSQL lease expiry.
+Idle exit is a convenience, not a promise to wait through all future retry times;
+keep at least one worker running until batch status reports `finished`.
 
 ```text
 agentprobe distributed status --batch-id demo-001
@@ -164,15 +165,76 @@ isolated write environments, immutable committed results, distinct intentional
 batches and on-demand exports. Core offline tests skip service integration unless
 AGENTPROBE_INTEGRATION=1. Do not enable this against production infrastructure.
 
-Stage 7A does **not** reclaim Redis pending entries or running PostgreSQL tasks
-after crashes. A duplicate observed while another attempt runs is left pending;
-a later delivery after completion can be acknowledged without executing again.
-There are no expiring leases, automatic execution retry policy or outage retry
-loops yet. An error leaves unfinished work durable/unacknowledged and exits the
-worker. Do not manually overwrite results or label this recovery-complete.
-Stage 7B must add/test reconciliation, lease expiry and fencing, retry exhaustion,
-post-commit/pre-ACK termination, concurrent recovery and dependency outages before
-Stage 7C benchmarks or Stage 8 deployment. Paid distributed execution stays disabled.
+## Lease, retry and reconciliation semantics (Stage 7B)
+
+Schema version 2 upgrades the deployed version 1 transactionally under the
+initialization advisory lock. Completed records remain intact; old running tasks
+receive expired leases and can be recovered. Run `distributed init` on an existing
+database; do not delete volumes. Future unknown schema versions fail closed.
+Back up the database and stop old Stage 7A workers before upgrading: those old
+binaries do not understand leases or fencing. Rolling mixed-version operation is
+unsupported.
+
+Task ownership is acquired under a PostgreSQL row lock, with an increasing
+generation and fresh attempt UUID. `clock_timestamp()` on the server controls
+lease validity and retry eligibility. Heartbeat renewal matches owner, generation
+and UUID and cannot revive an expired lease. Result insertion locks the same task
+row and verifies live ownership before insertion; a competing recovery/claim
+cannot cross that locked ownership transition. No worker can replace a committed
+logical result. Lease loss cancels cooperative execution; fencing still protects
+storage if cancellation is delayed. Trusted blocking Python can delay heartbeats.
+
+Redis XAUTOCLAIM recovers pending entries. A healthy PostgreSQL lease remains
+authoritative even when Redis transfers a delivery. Completed/exhausted duplicate
+messages are acknowledged without another attempt, including commit-before-ACK
+crashes. A bounded periodic PostgreSQL scan expires abandoned attempts and
+republishes eligible pending tasks whose publication is missing or old. This
+also recovers published deliveries lost by Redis, and recreates missing consumer
+groups. Healthy running attempts are excluded. Concurrent reconcilers use row
+locks and SKIP LOCKED; the outbox's timestamp limits republication frequency.
+Publication/commit ambiguity may still produce duplicate deliveries.
+
+Only terminal task messages are acknowledged/deleted during bounded stream
+cleanup. Neither age nor stream length permits deletion of unresolved work.
+This namespace stream belongs to one AgentProbe consumer group; adding independent
+groups is unsupported. No automatic completed PostgreSQL record retention policy
+is imposed. Cleanup retains task/result/attempt diagnostics in PostgreSQL.
+
+Attempt exhaustion is explicit (`exhausted`); batch `finished` includes completed
+and exhausted logical tasks. `committed_results` counts final execution records,
+not exhausted infrastructure tasks. Agent errors, timeouts, budgets and incorrect
+behaviour are final agent outcomes, never reasons for infrastructure retries.
+Engine infrastructure failures preserve their RunRecord as attempt evidence;
+unexpected execution exceptions preserve their type. A hard-killed process loses
+in-memory traces, while its attempt identity and expiry diagnosis survive.
+Retries use bounded exponential backoff. Dependency calls have separate bounded
+retries; persistent service failure exits the worker, leaving durable unfinished
+work for a restarted/other worker. No infinite hidden dependency retry loop.
+
+Environment settings use `AGENTPROBE_DIST_` plus these uppercase names:
+
+| Setting | Default |
+| --- | --- |
+| LEASE_SECONDS / HEARTBEAT_SECONDS | 30 / 8 |
+| MAX_ATTEMPTS | 3, persisted on first ownership acquisition |
+| RETRY_BASE_SECONDS / RETRY_CAP_SECONDS | 1 / 30 |
+| RECONCILE_SECONDS / REPUBLISH_SECONDS | 5 / 30 |
+| PENDING_IDLE_MS | 1000 |
+| SERVICE_RETRIES | 3 |
+
+Heartbeat must be less than half the lease. Configure the same policy on all
+workers; Compose passes the settings through with the defaults above. SIGTERM
+drains current execution with heartbeat renewal; the stop grace must cover case
+timeout and persistence. Hard kills rely on lease recovery. At-least-once execution
+can repeat private environment work; unique committed results do not establish
+exactly-once execution or external effects. Paid distribution remains disabled.
+
+Recovery tests use actual child-process kills after claim, during private SQLite
+execution and after PostgreSQL commit before Redis ACK. Other real-service tests
+cover heartbeat retention, stale commits/renewals, concurrent recovery, duplicate
+pending delivery, total stream loss, network interruption of authenticated Redis
+and PostgreSQL, bounded retries, exhaustion, terminal-only cleanup, upgrading a
+populated Stage 7A schema and graceful drain. Native test runs skip these tests.
 
 References: [Redis consumer groups](https://redis.io/docs/latest/commands/xreadgroup/),
 [acknowledgements](https://redis.io/docs/latest/commands/xack/),

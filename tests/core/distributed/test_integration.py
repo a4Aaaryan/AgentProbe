@@ -19,6 +19,8 @@ pytestmark = pytest.mark.skipif(os.environ.get("AGENTPROBE_INTEGRATION") != "1",
 async def services():
     from agentprobe.distributed.settings import store_from_env, queue_from_env
     store, queue = store_from_env(), queue_from_env()
+    queue.namespace = "test-" + uuid.uuid4().hex
+    queue.stream = f"agentprobe:{queue.namespace}:tasks"
     await store.initialize()
     await queue.initialize()
     yield store, queue
