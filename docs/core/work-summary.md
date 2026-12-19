@@ -4,13 +4,17 @@ Updated: 19 December 2026.
 
 ## Current status
 
-Stages 0–4 were implemented, committed and pushed to `core`. The revised sprint
-adds Stage 5 (execution CLI, CI and verification) and Stage 6 (Docker/Compose) in
-the current two-stage batch. Work stops before Stage 7 after this batch.
+Stages 0–6 have been implemented, committed and pushed to `core`. The revised
+two-stage batch completed Stage 5 (execution CLI, CI and verification) and Stage 6
+(Docker/Compose). Work is paused before Stage 7, as requested.
 
-The implementation baseline before the current batch is:
+The latest tested implementation commit is:
 
-`2dd958dd037666afdc1808587ca4b2d1220f4272`
+`64bf25101b4abca0670d9f9bcfe9a2e8d4595a77`
+
+A documentation-only checkpoint follows this implementation commit. See
+[handoff.md](handoff.md) for exact commands, environment requirements, verification
+evidence and next-account instructions.
 
 The shared Stage 0 base for Agent B is:
 
@@ -150,14 +154,16 @@ Each implemented stage was committed and pushed independently.
 | 2: execution and tracing | `2f744fcb21db890632e9be0a6e779a571d8881ee` | 25 passed |
 | 3: chaos and conversations | `8ac7b7f5be58c4eb96538ab6f6b573fd8c2c4955` | 35 passed |
 | 4: live adapter and limits | `2dd958dd037666afdc1808587ca4b2d1220f4272` | 42 passed |
+| 5: CLI, CI and verification | `8a7fb19ce4df54abd989506ff332af5a5760aeed` | 60 passed, 1 skipped locally; eight CI jobs passed |
+| 6: Docker and Compose | `64bf25101b4abca0670d9f9bcfe9a2e8d4595a77` | 60 passed, 1 skipped locally; 61 passed in container; nine CI jobs passed |
 
-Rechecked on 19 December 2026 in the existing Windows/Python 3.12 environment:
+Latest local checks on 19 December 2026 in the Windows/Python 3.12 environment:
 
 ```powershell
 .\.venv\Scripts\python -m pytest -q
-# 42 passed in 0.80s
+# 60 passed, 1 skipped (POSIX-only shutdown test)
 
-.\.venv\Scripts\python -m ruff check agentprobe tests/core docs/core/generate_contract_artifacts.py
+.\.venv\Scripts\python -m ruff check agentprobe tests/core examples/retail_agent docs/core/generate_contract_artifacts.py docker
 # All checks passed!
 
 git diff --check
@@ -188,20 +194,36 @@ Core smoke fixtures are under `examples/retail_agent/`. An actual
 engine-generated [compatibility RunRecord](examples/executed-run.json) matches
 the `smoke-two-orders` fixture. The original hand-authored examples remain intact.
 
-## Remaining work
+## Stage 6: Docker and Compose
+
+Added a slim digest-pinned multi-stage image, non-root execution, hash-locked
+dependencies, BuildKit caching, an allowlisted build context and a separate
+container test target. Compose provides persistent results, CPU/memory/PID
+limits, graceful shutdown and optional Redis/PostgreSQL supporting services.
+There is no placeholder dashboard or distributed integration.
+
+Docker was unavailable locally. The real acceptance script subsequently passed
+in [GitHub Actions run 50463153717](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50463153717):
+both images built, all 61 container tests passed, UID 10001 was checked, six
+RunRecords completed/validated, and twelve unique completed records survived
+across two batches with container recreation. All eight native matrix jobs
+passed too. Supporting-service startup and health checks were not exercised.
+See [docker.md](docker.md) for exact Windows/Linux commands.
+
+## Stage status and remaining work
 
 | Stage | Planned work | Status |
 | --- | --- | --- |
 | 5 | Execution CLI, offline core CI, expanded verification and handoff documentation | Completed at `8a7fb19ce4df54abd989506ff332af5a5760aeed` |
-| 6 | Lightweight non-root Docker image and Compose services with resource controls | Files implemented; local runtime verification blocked by missing Docker |
-| 7 | Redis task distribution, PostgreSQL shared storage, global API limits/budgets, recovery tests and 1/2/4/8-worker benchmarks | Not started |
+| 6 | Lightweight non-root Docker image and Compose services with resource controls | Completed and verified on Ubuntu CI; local Docker unavailable |
+| 7 | Redis task distribution, PostgreSQL shared storage, recovery tests and 1/2/4/(optional 8)-worker benchmarks; disable paid work until global controls are tested | Not started |
 | 8 | Local kind/Minikube deployment manifests, probes, secrets, resources and cluster validation | Not started |
 
 Standalone offline execution remains available without Docker or distributed
 services. Docker configuration, locked dependencies, optional supporting services
 and verification instructions are in [docker.md](docker.md). No local container
-builds, distributed service tests, Kubernetes deployments or throughput benchmarks
-have been completed. No scaling measurements are claimed.
+builds, distributed execution tests, Kubernetes deployments or throughput
+benchmarks have been completed. No scaling measurements are claimed.
 
 ## Current limitations and Agent B handoff
 
@@ -224,4 +246,9 @@ have been completed. No scaling measurements are claimed.
   independently, and implement `grade_run(case, run)` against persisted
   RunRecords. Grader, dataset, analytics and dashboard work remains B's scope.
 
-This batch stops after Stage 6; Stage 7 requires the next user instruction.
+One early CLI smoke attempt hit an unclassified persistence error. Later native
+batches, fresh-install checks and CI passed; export/recovery protections and
+tests were added, but the original cause was not established. See the handoff
+for this and other remaining limitations.
+
+This batch is paused after Stage 6; Stage 7 requires the next user instruction.

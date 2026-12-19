@@ -6,12 +6,21 @@ Docker CLI was unavailable in this Windows execution environment: neither PATH
 nor the standard Docker Desktop CLI path contained it. `python docker/verify.py`
 reported `BLOCKED: Docker CLI is unavailable` and exited unsuccessfully.
 
-The image build, container tests, Compose runtime configuration, volume
-persistence across container recreation and supporting-service health checks
-have **not** been executed here. YAML parsing, public image digest resolution,
-dependency locking, native wheel building and native tests are separate checks;
-they do not establish a working Docker deployment. The GitHub workflow includes
-a real Docker acceptance job, whose results are not yet claimed.
+The [Stage 6 GitHub Actions run 50463153717](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50463153717)
+successfully executed the real acceptance script on Ubuntu at implementation
+commit `64bf25101b4abca0670d9f9bcfe9a2e8d4595a77`:
+
+- Both runtime and test images built successfully.
+- All 61 offline tests passed inside the container, including POSIX SIGTERM drain.
+- Execution UID was verified as 10001.
+- The first offline batch completed and validated six RunRecords.
+- Recreating the container preserved those records and added six more; the
+  verifier confirmed twelve unique completed records and printed PASS.
+- The eight Python 3.11–3.14 Linux/Windows native jobs also passed.
+
+These are actual remote CI results, not local Docker results. The optional
+Redis/PostgreSQL supporting services were not started or health-tested. Local
+Docker Desktop remains unverified; run the same script on the target machine.
 
 ## Image design
 
@@ -56,8 +65,8 @@ read-only non-root container, checks UID 10001, runs a six-execution batch,
 validates exported RunRecords, recreates the execution container and verifies
 that six earlier results persist alongside six new ones. It uses a unique
 Compose project and preserves its result volume for inspection. It prints PASS
-only after all those checks succeed. This script has not completed here because
-Docker is missing.
+only after all those checks succeed. It passed on Ubuntu CI; it cannot run in
+this local workspace because Docker is missing.
 
 ## Manual build and container tests
 

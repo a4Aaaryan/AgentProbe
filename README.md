@@ -26,4 +26,6 @@ and dashboard functionality are left to the next account.
 
 Docker/Compose configuration and exact acceptance commands are in
 [Docker usage](docs/core/docker.md). Docker was unavailable during local sprint
-verification; container builds and runtime checks remain unverified here.
+verification; the [Stage 6 CI run](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50463153717)
+built both images and passed container tests, non-root execution, offline batches
+and persistent-result checks.

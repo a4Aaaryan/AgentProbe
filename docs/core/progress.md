@@ -82,4 +82,10 @@
   downloaded and validated against the lock hashes.
 - Docker CLI is absent locally. The acceptance script reports BLOCKED; no local
   image build, container tests, Compose runtime, supporting-service startup or
-  volume recreation check is claimed. Remote Docker job status is checked after push.
+  volume recreation check is claimed.
+- Remote GitHub Actions run 50463153717 succeeded at
+  `64bf25101b4abca0670d9f9bcfe9a2e8d4595a77`. Its docker-smoke job built both
+  images, passed 61 container tests, verified UID 10001, completed/validated six
+  records and confirmed twelve unique completed records after container recreation.
+  All eight native matrix jobs also passed. Supporting Redis/PostgreSQL startup
+  was not exercised. Stages 7 and 8 remain unstarted.
