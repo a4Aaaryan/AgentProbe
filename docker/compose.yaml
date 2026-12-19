@@ -50,6 +50,7 @@ services:
         test -n "$$password"
         digest=$$(printf %s "$$password" | sha256sum | cut -d ' ' -f 1)
         printf 'user default on #%s ~* &* +@all\n' "$$digest" > /tmp/agentprobe-users.acl
+        chmod 0444 /tmp/agentprobe-users.acl
         exec docker-entrypoint.sh redis-server --aclfile /tmp/agentprobe-users.acl --appendonly yes --maxmemory 128mb --maxmemory-policy noeviction
     secrets:
       - redis_password
