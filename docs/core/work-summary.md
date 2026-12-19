@@ -1,0 +1,224 @@
+# AgentProbe core: work completed so far
+
+Updated: 19 December 2026.
+
+## Current status
+
+Stages 0–4 were implemented, committed and pushed to `core`. The revised sprint
+adds Stage 5 (execution CLI, CI and verification) and Stage 6 (Docker/Compose) in
+the current two-stage batch. Work stops before Stage 7 after this batch.
+
+The implementation baseline before the current batch is:
+
+`2dd958dd037666afdc1808587ca4b2d1220f4272`
+
+The shared Stage 0 base for Agent B is:
+
+`25a734deb3a9e2987fd01a99628d21739b758ff1`
+
+All implementation work stayed on `core`. No merge into another branch was
+performed. Account B's graders, datasets, analytics and dashboard implementation
+were not modified.
+
+## Implementation plan and package setup
+
+[implementation_plan.md](../../implementation_plan.md) records the full staged
+delivery plan, ownership boundaries, contract freeze, acceptance checks and
+infrastructure requirements.
+
+The project is an installable Python 3.11+ package using Pydantic v2, HTTPX and
+Typer, with asyncio and SQLite in the execution infrastructure. Optional
+dependency groups cover evaluation, dashboard, ML, development and distributed
+services. Declaring an optional dependency does not mean its feature is already
+implemented.
+
+README installation instructions, `.gitignore` and `.env.example` are present.
+The editable installation was validated during Stage 0 using Python 3.12.
+
+## Stage 0: shared contracts
+
+Implemented in [agentprobe/contracts.py](../../agentprobe/contracts.py):
+
+- Versioned `EvaluationCase`, `TraceEvent`, `RunConfig`, `RunRecord`,
+  `EvaluationResult` and `Violation` models.
+- Typed declarative trajectory, state, memory, conversation-branch and fault
+  definitions, including scope, predicates, dependencies, ordering and counts.
+- Execution budgets, permissions, error information, token usage and pricing.
+- Distinct completed, timed-out, budget-exhausted, agent-error, provider-error
+  and infrastructure-error execution statuses.
+- Nullable unknown usage and cost; missing information is not represented as zero.
+- Validation for schema versions, unexpected fields, event ordering/run identity,
+  mutation snapshots and inconsistent rules/results.
+
+[shared-contract-v1.md](shared-contract-v1.md) documents serialization, enums,
+nullability, event ordering, privacy boundaries, the `run_case`/`grade_run`
+interface agreement and canonical retail state/tool semantics. Generated JSON
+Schemas are under `docs/core/schemas/`.
+
+Complete validated examples are available for [EvaluationCase](examples/case.json),
+[RunRecord](examples/run.json), [EvaluationResult](examples/evaluation.json) and
+[retail state](examples/state.json). The evaluation example is illustrative data;
+Account A has not implemented a grader.
+
+The shared contracts and interface document have not changed since Stage 0.
+[contract-change-requests.md](contract-change-requests.md) contains no proposed changes.
+
+## Stage 1: retail environment and adapters
+
+Implemented a retail simulator in `agentprobe/environments/` with a private
+SQLite database per environment, in memory by default. Canonical state is stored
+as a JSON document inside a transactional SQLite table.
+
+The eight tools are `get_inventory`, `get_product_price`,
+`get_customer_preferences`, `get_discount_policy`, `place_order`, `cancel_order`,
+`create_escalation` and `get_order_history`.
+
+The simulator validates strict tool arguments, retailer/tool permissions,
+inventory, currency and discount policy. Writes commit business state and
+idempotency records together. Identical write retries return the saved result;
+conflicting key reuse fails. Cancellation restores stock once. Prices and order
+totals use integer minor currency units.
+
+Implemented an abstract adapter interface plus reference, scripted, deliberately
+defective and external-function adapters in `agentprobe/adapters/`. The normal
+adapter interface exposes current/past observable messages and permitted tools,
+without giving the adapter the EvaluationCase or database connection.
+
+Details: [retail-execution.md](retail-execution.md).
+
+## Stage 2: execution, tracing and persistence
+
+Implemented `run_case` and a batch runner in `agentprobe/engine/` with bounded
+asyncio concurrency, repetitions, fresh adapter instances for batches, reset
+hooks, effective case/run budgets and wall-clock timeouts.
+
+The recorder in `agentprobe/tracing/` assigns increasing event sequences and
+correlates tool starts, committed mutations and completions using invocation IDs.
+Retries receive separate invocation IDs and attempt numbers. An injectable clock
+supports deterministic timing tests. Failed executions retain partial traces and
+available final state.
+
+RunRecords contain configuration, seed, dataset version, state snapshots, public
+events, final response, execution status, latency and available usage/cost.
+`RunStore` in `agentprobe/storage/` stores complete records in SQLite and exports
+replayable JSONL. SQLite is the source of truth; JSONL can be regenerated.
+
+## Stage 3: chaos and multi-turn execution
+
+Implemented deterministic schedules and seeded probabilistic fault selection in
+`agentprobe/chaos/`, covering HTTP 500, HTTP 429, connection timeout, delay,
+malformed JSON, temporary unavailability and a successful dispatch followed by a
+lost response. A mock HTTP transport supports local fault tests.
+
+Post-commit lost-response tests verify that the mutation is recorded before the
+failed response and that a retry with the same key does not create another order.
+Pre-dispatch faults leave state unchanged.
+
+Conversations support up to 20 turns, multiple operations and restricted
+JSON-path conditions selecting the current user message. Future messages and
+branch alternatives are not exposed through the adapter context. Previous
+constraints are not automatically repeated to the agent.
+
+## Stage 4: live provider adapter and local spending controls
+
+Implemented an HTTPX adapter for the OpenAI-compatible Chat Completions protocol,
+with structured tool definitions, dispatch, multi-turn history, request timeouts,
+provider-error classification, token usage and estimated cost.
+
+Basic, improved and safeguarded configurations vary the system prompt while
+using the same environment rules. Live execution requires explicit opt-in,
+credentials, pricing and a spending limit. Credentials remain outside RunConfig.
+Provider reasoning fields are excluded from the stored conversation and traces.
+
+`LocalGovernor` reserves request cost and token allowances before dispatch. Its
+lock protects concurrent reservations within one process. Unknown charges and
+failed/cancelled requests retain their reservation. A shared governor can enforce
+a local batch-wide allowance; cross-process coordination is still pending.
+
+All provider tests use mock HTTP. No live paid calls or paid experiments have
+been run. Compatibility and estimate assumptions are documented in
+[live-providers.md](live-providers.md).
+
+## Commits and validation
+
+Each implemented stage was committed and pushed independently.
+
+| Stage | Commit SHA | Offline tests at completion |
+| --- | --- | --- |
+| 0: contracts and plan | `25a734deb3a9e2987fd01a99628d21739b758ff1` | 13 passed |
+| 1: retail and adapters | `6f364cca2494ceb7c5b7b465e56f5441b588d56d` | 19 passed |
+| 2: execution and tracing | `2f744fcb21db890632e9be0a6e779a571d8881ee` | 25 passed |
+| 3: chaos and conversations | `8ac7b7f5be58c4eb96538ab6f6b573fd8c2c4955` | 35 passed |
+| 4: live adapter and limits | `2dd958dd037666afdc1808587ca4b2d1220f4272` | 42 passed |
+
+Rechecked on 19 December 2026 in the existing Windows/Python 3.12 environment:
+
+```powershell
+.\.venv\Scripts\python -m pytest -q
+# 42 passed in 0.80s
+
+.\.venv\Scripts\python -m ruff check agentprobe tests/core docs/core/generate_contract_artifacts.py
+# All checks passed!
+
+git diff --check
+# No whitespace errors
+```
+
+Tests cover schema round trips/rejections, transactional rollback, idempotency,
+cancellation, permissions, environment isolation, invocation correlation,
+timeouts, partial traces, repeated/concurrent runs, privacy sentinels, fault
+recovery, branches, mock provider calls, missing usage and local budget controls.
+
+## Stage 5: execution infrastructure
+
+The installed CLI now supports `validate-dataset`, `validate-runs` and `run`.
+Single cases and JSON/JSONL batches support configuration files, repetitions,
+seeds, concurrency, fault schedules, timeouts, live opt-in and one shared local
+batch spending allowance. Each result is committed and exported as it finishes.
+Shutdown stops new work and drains active runs. See [execution.md](execution.md).
+
+Core CI is configured for Python 3.11–3.14 on Linux/Windows, covering package
+installation, Ruff, offline tests, published JSON Schemas and installed CLI
+smoke batches. CI results are not yet claimed. Local edge tests cover concurrent
+tool correlation, swallowed infrastructure errors, adapter timeout classification,
+deadline cancellation suppression and persistence/export recovery.
+
+Core smoke fixtures are under `examples/retail_agent/`. An actual
+engine-generated [compatibility RunRecord](examples/executed-run.json) matches
+the `smoke-two-orders` fixture. The original hand-authored examples remain intact.
+
+## Remaining work
+
+| Stage | Planned work | Status |
+| --- | --- | --- |
+| 5 | Execution CLI, offline core CI, expanded verification and handoff documentation | Implemented; stage verification recorded in progress log |
+| 6 | Lightweight non-root Docker image and Compose services with resource controls | Not started |
+| 7 | Redis task distribution, PostgreSQL shared storage, global API limits/budgets, recovery tests and 1/2/4/8-worker benchmarks | Not started |
+| 8 | Local kind/Minikube deployment manifests, probes, secrets, resources and cluster validation | Not started |
+
+Standalone offline execution remains available without Docker or distributed
+services. No container builds, distributed service tests, Kubernetes deployments
+or throughput benchmarks have been completed. No scaling measurements are claimed.
+
+## Current limitations and Agent B handoff
+
+- The reference agent supports JSON commands and simple inventory requests; it is
+  not a general natural-language planner.
+- Python adapters execute as trusted host-process code. Interface restrictions
+  do not provide a security boundary against malicious Python introspection.
+  Docker alone would not provide a hardened sandbox for untrusted code either.
+- The live adapter supports Chat Completions-compatible models; Responses-only
+  models are outside its current scope. Real provider interoperability remains
+  unverified because testing has used mocks only.
+- API cost controls depend on configured pricing and safe request bounds. The
+  byte-based input allowance is not a universal tokenizer or billing guarantee.
+- Concurrency is local asyncio execution. Distributed acknowledgements, leases,
+  deduplication, shared rate limits and spending budgets are not implemented yet.
+- The SQLite simulator prioritizes atomic snapshots over large-catalog query
+  performance. The current test suite is offline and has been run locally on
+  Python 3.12; CI is configured and broader matrix results remain pending.
+- Agent B can branch from the Stage 0 SHA above, import `agentprobe.contracts`
+  independently, and implement `grade_run(case, run)` against persisted
+  RunRecords. Grader, dataset, analytics and dashboard work remains B's scope.
+
+This batch stops after Stage 6; Stage 7 requires the next user instruction.

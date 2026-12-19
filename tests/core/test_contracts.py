@@ -14,6 +14,7 @@ EXAMPLES = Path(__file__).parents[2] / "docs/core/examples"
 
 @pytest.mark.parametrize("name,model", [
     ("case", EvaluationCase), ("run", RunRecord), ("evaluation", EvaluationResult),
+    ("executed-run", RunRecord),
 ])
 def test_complete_examples_round_trip(name, model):
     obj = model.model_validate_json((EXAMPLES / f"{name}.json").read_text())

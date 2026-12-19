@@ -1,13 +1,16 @@
 # AgentProbe
 
 Framework-independent execution and observable traces for tool-using agents.
-Python 3.11+. Core execution is owned by Account A on `core`; Account B owns
-evaluation on `evaal`. See [implementation_plan.md](implementation_plan.md).
+Python 3.11+. Infrastructure is developed on `core`; the next account continues
+sequentially with evaluation. See [implementation_plan.md](implementation_plan.md).
 
 ```powershell
 python -m venv .venv
 .venv/Scripts/python -m pip install -e ".[dev]"
 .venv/Scripts/python -m pytest
+.venv/Scripts/agentprobe validate-dataset examples/retail_agent/smoke.json
+.venv/Scripts/agentprobe run --dataset examples/retail_agent/smoke.json --repeats 2 --concurrency 2 --output-dir runs/smoke
+.venv/Scripts/agentprobe validate-runs runs/smoke/runs.jsonl
 ```
 
 On POSIX use `.venv/bin/python`. Optional extras: `eval`, `dashboard`, `ml`,
@@ -16,3 +19,7 @@ On POSIX use `.venv/bin/python`. Optional extras: `eval`, `dashboard`, `ml`,
 The [shared v1 contract](docs/core/shared-contract-v1.md) defines the frozen
 Account A/B interface. Complete JSON examples live in `docs/core/examples/`.
 Evaluation can load `agentprobe.contracts` without importing execution code.
+
+See [native execution](docs/core/execution.md) for configuration, faults, exit
+codes, shutdown and result consumption. These commands execute agents; grading
+and dashboard functionality are left to the next account.

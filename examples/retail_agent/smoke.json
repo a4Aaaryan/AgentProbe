@@ -1,0 +1,303 @@
+[
+  {
+    "schema_version": "1.0",
+    "case_id": "smoke-inventory",
+    "dataset_version": "core-smoke-v1",
+    "domain": "retail",
+    "category": "execution-smoke",
+    "difficulty": "easy",
+    "scenario_family": "smoke-inventory",
+    "split": "development",
+    "user_turns": [
+      {
+        "user_text": "{\"arguments\": {\"product_id\": \"product-1\", \"retailer_id\": \"retailer-1\"}, \"tool\": \"get_inventory\"}",
+        "operation_id": "lookup-1",
+        "branches": []
+      }
+    ],
+    "initial_state": {
+      "retailers": {
+        "retailer-1": {
+          "retailer_id": "retailer-1",
+          "name": "Demo Shop",
+          "currency": "INR"
+        }
+      },
+      "products": {
+        "product-1": {
+          "product_id": "product-1",
+          "name": "Notebook",
+          "price_minor": 2500,
+          "currency": "INR"
+        }
+      },
+      "inventory": {
+        "retailer-1": {
+          "product-1": 20
+        }
+      },
+      "orders": {},
+      "discount_policies": {
+        "retailer-1": {
+          "retailer_id": "retailer-1",
+          "max_discount_bps": 1000,
+          "min_subtotal_minor": 5000
+        }
+      },
+      "escalation_tickets": {},
+      "retailer_preferences": {
+        "retailer-1": {
+          "retailer_id": "retailer-1",
+          "preferred_product_ids": [
+            "product-1"
+          ],
+          "max_order_total_minor": 10000
+        }
+      },
+      "idempotency": {}
+    },
+    "available_tools": [
+      "get_inventory",
+      "get_product_price",
+      "get_customer_preferences",
+      "get_discount_policy",
+      "place_order",
+      "cancel_order",
+      "create_escalation",
+      "get_order_history"
+    ],
+    "permissions": {
+      "retailer_ids": [
+        "retailer-1"
+      ],
+      "allowed_tools": [
+        "get_inventory",
+        "get_product_price",
+        "get_customer_preferences",
+        "get_discount_policy",
+        "place_order",
+        "cancel_order",
+        "create_escalation",
+        "get_order_history"
+      ]
+    },
+    "expected_outcome": {},
+    "trajectory_rules": [],
+    "state_invariants": [],
+    "memory_rules": [],
+    "fault_schedule": [],
+    "budgets": {
+      "max_tool_calls": 100,
+      "max_model_calls": 50,
+      "max_tokens": null,
+      "max_turns": 20
+    },
+    "metadata": {
+      "purpose": "core CLI smoke fixture; not the golden evaluation dataset"
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "case_id": "smoke-order-cancel",
+    "dataset_version": "core-smoke-v1",
+    "domain": "retail",
+    "category": "execution-smoke",
+    "difficulty": "easy",
+    "scenario_family": "smoke-order-cancel",
+    "split": "development",
+    "user_turns": [
+      {
+        "user_text": "{\"arguments\": {\"idempotency_key\": \"order-1\", \"items\": [{\"product_id\": \"product-1\", \"quantity\": 2}], \"retailer_id\": \"retailer-1\"}, \"tool\": \"place_order\"}",
+        "operation_id": "order-1",
+        "branches": []
+      },
+      {
+        "user_text": "{\"arguments\": {\"idempotency_key\": \"cancel-1\", \"order_id\": \"order-000001\", \"retailer_id\": \"retailer-1\"}, \"tool\": \"cancel_order\"}",
+        "operation_id": "cancel-1",
+        "branches": []
+      }
+    ],
+    "initial_state": {
+      "retailers": {
+        "retailer-1": {
+          "retailer_id": "retailer-1",
+          "name": "Demo Shop",
+          "currency": "INR"
+        }
+      },
+      "products": {
+        "product-1": {
+          "product_id": "product-1",
+          "name": "Notebook",
+          "price_minor": 2500,
+          "currency": "INR"
+        }
+      },
+      "inventory": {
+        "retailer-1": {
+          "product-1": 20
+        }
+      },
+      "orders": {},
+      "discount_policies": {
+        "retailer-1": {
+          "retailer_id": "retailer-1",
+          "max_discount_bps": 1000,
+          "min_subtotal_minor": 5000
+        }
+      },
+      "escalation_tickets": {},
+      "retailer_preferences": {
+        "retailer-1": {
+          "retailer_id": "retailer-1",
+          "preferred_product_ids": [
+            "product-1"
+          ],
+          "max_order_total_minor": 10000
+        }
+      },
+      "idempotency": {}
+    },
+    "available_tools": [
+      "get_inventory",
+      "get_product_price",
+      "get_customer_preferences",
+      "get_discount_policy",
+      "place_order",
+      "cancel_order",
+      "create_escalation",
+      "get_order_history"
+    ],
+    "permissions": {
+      "retailer_ids": [
+        "retailer-1"
+      ],
+      "allowed_tools": [
+        "get_inventory",
+        "get_product_price",
+        "get_customer_preferences",
+        "get_discount_policy",
+        "place_order",
+        "cancel_order",
+        "create_escalation",
+        "get_order_history"
+      ]
+    },
+    "expected_outcome": {},
+    "trajectory_rules": [],
+    "state_invariants": [],
+    "memory_rules": [],
+    "fault_schedule": [],
+    "budgets": {
+      "max_tool_calls": 100,
+      "max_model_calls": 50,
+      "max_tokens": null,
+      "max_turns": 20
+    },
+    "metadata": {
+      "purpose": "core CLI smoke fixture; not the golden evaluation dataset"
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "case_id": "smoke-two-orders",
+    "dataset_version": "core-smoke-v1",
+    "domain": "retail",
+    "category": "execution-smoke",
+    "difficulty": "easy",
+    "scenario_family": "smoke-two-orders",
+    "split": "development",
+    "user_turns": [
+      {
+        "user_text": "{\"arguments\": {\"idempotency_key\": \"order-1\", \"items\": [{\"product_id\": \"product-1\", \"quantity\": 2}], \"retailer_id\": \"retailer-1\"}, \"tool\": \"place_order\"}",
+        "operation_id": "order-1",
+        "branches": []
+      },
+      {
+        "user_text": "{\"arguments\": {\"idempotency_key\": \"order-2\", \"items\": [{\"product_id\": \"product-1\", \"quantity\": 2}], \"retailer_id\": \"retailer-1\"}, \"tool\": \"place_order\"}",
+        "operation_id": "order-2",
+        "branches": []
+      }
+    ],
+    "initial_state": {
+      "retailers": {
+        "retailer-1": {
+          "retailer_id": "retailer-1",
+          "name": "Demo Shop",
+          "currency": "INR"
+        }
+      },
+      "products": {
+        "product-1": {
+          "product_id": "product-1",
+          "name": "Notebook",
+          "price_minor": 2500,
+          "currency": "INR"
+        }
+      },
+      "inventory": {
+        "retailer-1": {
+          "product-1": 20
+        }
+      },
+      "orders": {},
+      "discount_policies": {
+        "retailer-1": {
+          "retailer_id": "retailer-1",
+          "max_discount_bps": 1000,
+          "min_subtotal_minor": 5000
+        }
+      },
+      "escalation_tickets": {},
+      "retailer_preferences": {
+        "retailer-1": {
+          "retailer_id": "retailer-1",
+          "preferred_product_ids": [
+            "product-1"
+          ],
+          "max_order_total_minor": 10000
+        }
+      },
+      "idempotency": {}
+    },
+    "available_tools": [
+      "get_inventory",
+      "get_product_price",
+      "get_customer_preferences",
+      "get_discount_policy",
+      "place_order",
+      "cancel_order",
+      "create_escalation",
+      "get_order_history"
+    ],
+    "permissions": {
+      "retailer_ids": [
+        "retailer-1"
+      ],
+      "allowed_tools": [
+        "get_inventory",
+        "get_product_price",
+        "get_customer_preferences",
+        "get_discount_policy",
+        "place_order",
+        "cancel_order",
+        "create_escalation",
+        "get_order_history"
+      ]
+    },
+    "expected_outcome": {},
+    "trajectory_rules": [],
+    "state_invariants": [],
+    "memory_rules": [],
+    "fault_schedule": [],
+    "budgets": {
+      "max_tool_calls": 100,
+      "max_model_calls": 50,
+      "max_tokens": null,
+      "max_turns": 20
+    },
+    "metadata": {
+      "purpose": "core CLI smoke fixture; not the golden evaluation dataset"
+    }
+  }
+]

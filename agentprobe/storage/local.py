@@ -1,6 +1,9 @@
 """Complete records in SQLite and a recoverable JSONL export."""
 
 import sqlite3
+import os
+import tempfile
+import time
 from pathlib import Path
 
 from agentprobe.contracts import RunRecord
@@ -23,12 +26,28 @@ class RunStore:
 
     def export_jsonl(self):
         target = self.directory / "runs.jsonl"
-        temp = self.directory / "runs.jsonl.tmp"
-        rows = self.connection.execute("SELECT body FROM runs ORDER BY run_id")
-        with temp.open("w", encoding="utf-8", newline="\n") as output:
-            for row in rows:
-                output.write(row[0] + "\n")
-        temp.replace(target)
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n",
+                                             dir=self.directory, prefix=".runs-", suffix=".tmp",
+                                             delete=False) as output:
+                temporary = Path(output.name)
+                for row in self.connection.execute("SELECT body FROM runs ORDER BY run_id"):
+                    output.write(row[0] + "\n")
+                output.flush()
+                os.fsync(output.fileno())
+            for attempt in range(5):
+                try:
+                    os.replace(temporary, target)
+                    break
+                except PermissionError:
+                    # Windows indexers/sync clients can briefly hold the target open.
+                    if attempt == 4:
+                        raise
+                    time.sleep(.02 * 2 ** attempt)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
 
     def load(self, run_id):
         row = self.connection.execute("SELECT body FROM runs WHERE run_id=?", (run_id,)).fetchone()

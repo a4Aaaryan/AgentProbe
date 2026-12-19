@@ -1,8 +1,10 @@
 # AgentProbe core implementation plan
 
-Owner: Account A. Working branch: `core`. Account B owns `evaal` and evaluation.
-This plan governs subsequent implementation. The user's branch names and added
-infrastructure requirements supersede the older names/exclusions in the brief.
+Owner: Account A. Working branch: `core`. The next account will continue
+sequentially from the latest tested commit; parallel development has ended.
+The Final Infrastructure Sprint brief supersedes older conflicting requirements.
+Complete two or three stages per user-authorized batch, then stop for review.
+Current batch: Stages 5 and 6 only. Do not begin Stage 7 in this batch.
 
 ## Collaboration and invariants
 
@@ -11,8 +13,7 @@ infrastructure requirements supersede the older names/exclusions in the brief.
   examples/retail_agent, tests/core, docs/core, core CI, package configuration,
   README, .env.example, docker/ and deploy/ and their associated core tests.
 - Do not edit graders, metrics, regression, datasets, experiments, dashboard,
-  tests/eval, docs/eval or eval CI. Dashboard service configuration belongs here;
-  its implementation belongs to B.
+  tests/eval, docs/eval or eval CI. Do not create a placeholder dashboard service.
 - Commit and push each completed stage independently. Report Stage 0's exact SHA
   immediately: it is B's common base. Do not merge into main.
 - Freeze contracts after Stage 0. Record proposed changes in
@@ -80,21 +81,28 @@ Use mock HTTP tests; all offline tests run without keys; commit/push.
 
 Provide validate-dataset and execution-only run commands for reference/LLM agents,
 repeats, concurrency, seed, timeout, fault schedule, output, model and spend limit.
-Add offline core CI and installation/usage docs. Verify schema/environment,
+Add representative core smoke fixtures, offline core CI across supported Python
+versions, schema and CLI checks, and installation/usage docs. Verify a clean
+installation and offline batch through the CLI. Review schema/environment,
 transaction/idempotency, invocation correlation, multiple operations, lost
 responses, multi-turn memory, partial traces, isolation, accounting and privacy.
-Publish example RunRecords, actual test results, limitations and B integration
-instructions; commit/push. Evaluation/report/dashboard commands await integration.
+Publish actual execution-generated RunRecords, actual test results, limitations
+and next-account integration instructions; commit/push. No grading algorithms,
+golden dataset or dashboard implementation. Maintain work-summary.md and handoff.md.
 
 ## Stage 6 — Docker (after core execution engine; before distributed workers)
 
 Use lightweight pinned Python images, non-root execution, health checks, graceful
 shutdown and configurable CPU/memory limits. Supply Compose definitions for
-workers, Redis, PostgreSQL and B's dashboard with configurable build context or
-image. Keep standalone mode and offline tests independent of all services.
+the execution engine and optional Redis/PostgreSQL supporting services; worker
+integration follows in Stage 7. No fake dashboard service. Keep native execution
+and offline tests independent of all services. Include .dockerignore, caching,
+persistent results and environment configuration without embedded credentials.
 Document that Docker alone is not a hardened sandbox for untrusted code.
-Verify image builds and offline container smoke runs when Docker is available;
-report unexecuted checks honestly. Commit/push this stage independently.
+Verify image builds, tests, offline batches, valid JSONL export and persistence
+after restart when Docker is available. If unavailable, document the blocker and
+exact Windows Docker Desktop/Linux verification commands; never claim a tested
+build. Commit/push this stage independently.
 
 ## Stage 7 — distributed workers
 
@@ -102,19 +110,25 @@ Implement optional Redis-backed distribution with bounded concurrency,
 acknowledgements, leases/recovery, bounded retries, stable task IDs and atomic
 deduplication/result publication. Use PostgreSQL for shared metadata/results and
 isolated SQLite for each environment. Coordinate global API quotas and budget
-reservations atomically, including crashes and unknown costs. Define at-least-once
+reservations atomically only if reliable and tested within available time.
+Until then disable paid distributed execution, preserving standalone LocalGovernor
+and live execution. Define at-least-once
 delivery explicitly; do not claim exactly-once external side effects after crashes.
-Test worker termination, recovery, duplicate prevention and concurrent isolation.
-Benchmark deterministic offline workloads with 1, 2, 4 and 8 real workers, recording
-workload, machine, measured throughput/speedup and bottlenecks. Never invent
+Test worker termination, recovery, duplicate delivery, persistence-before-ACK
+failure and concurrent isolation. Benchmark identical deterministic offline
+workloads with 1, 2, 4 and optionally 8 real workers, recording workload, hardware,
+completed jobs, wall time, throughput/speedup, errors, recovery and bottlenecks. Never invent
 measurements. Commit/push separately.
 
 ## Stage 8 — local Kubernetes
 
+Proceed only when Docker and distributed workflows are sufficiently reliable.
 Provide deploy/ manifests for kind or Minikube: configurable replicas,
-requests/limits, probes, secrets, volumes, Redis, PostgreSQL and optional dashboard.
+requests/limits, probes, secrets, volumes, Redis and PostgreSQL. No fake dashboard.
 Support graceful shutdown and recovery using the same distributed contracts.
-No paid cloud deployment is required. Validate manifests and run local cluster
+Use settings suitable for a 16 GB laptop. Document workload submission, scaling,
+worker termination/recovery and result retrieval. No paid cloud deployment is
+required. Validate manifests and run local cluster
 smoke/recovery tests where tooling is available; document remaining limitations.
 Commit/push independently.
 
@@ -124,3 +138,10 @@ Report pushed stage SHAs, actual validation and benchmark results, example
 RunRecords, implemented features, limitations, contract requests and blockers.
 Explain how B imports contracts and grades persisted runs without importing the
 execution engine. Preserve the separate branches until integration is requested.
+Update docs/core/work-summary.md and docs/core/handoff.md with exact tested SHAs,
+stage status, repository responsibilities, installation/execution commands,
+actual validation, Docker/distributed/Kubernetes status, benchmarks if measured,
+limitations, environment requirements, contract requests, grading consumption,
+next-account steps and any uncommitted/unverified work. Keep at least one actual
+execution-generated compatibility RunRecord. Reserve final verification time;
+stop at an independently functioning milestone rather than rushing incomplete work.

@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import uuid
+import inspect
 from collections.abc import Callable
 
 from agentprobe.adapters.base import AgentAdapter, AgentContext
@@ -49,7 +50,12 @@ class Runtime:
                     self.failure = BudgetExceeded("token_limit_or_unknown_usage")
                     raise self.failure
             return response
-        except BudgetExceeded:
+        except BudgetExceeded as exc:
+            self.failure = exc
+            if not any(e.parent_event_id == start.event_id and e.event_type == "model_end"
+                       for e in self.recorder.events):
+                self.recorder.emit("model_end", status="failed", parent_event_id=start.event_id,
+                                   error=ErrorInfo(code="budget_exhausted", message=str(exc)))
             raise
         except asyncio.CancelledError:
             self.usages.append(None)
@@ -59,7 +65,8 @@ class Runtime:
             self.usages.append(None)
             self.recorder.emit("model_end", status="failed", parent_event_id=start.event_id,
                                error=ErrorInfo(code="provider_error", message="Model request failed"))
-            raise ProviderError("Model request failed") from exc
+            self.failure = ProviderError("Model request failed")
+            raise self.failure from exc
 
     def total_usage(self):
         if not self.usages:
@@ -131,7 +138,8 @@ async def _run_case(case, adapter, config, *, clock=None):
                 recorder.emit("tool_end", invocation_id=invocation, parent_event_id=start.event_id,
                               tool_name=name, arguments=arguments, status="failed",
                               error=ErrorInfo(code="infrastructure_error", message="Tool execution failed"))
-                raise InfrastructureError("Tool execution failed") from exc
+                runtime.failure = InfrastructureError("Tool execution failed")
+                raise runtime.failure from exc
             attempts[signature] = attempt + 1 if not result["ok"] and result["error"]["retryable"] else 0
             recorder.emit("tool_end", invocation_id=invocation, parent_event_id=start.event_id,
                           retry_attempt=attempt, tool_name=name, arguments=copy.deepcopy(arguments),
@@ -156,15 +164,19 @@ async def _run_case(case, adapter, config, *, clock=None):
             if index >= budgets["max_turns"]:
                 raise BudgetExceeded("turn_limit")
             recorder.turn_index, recorder.operation_id = index, turn.operation_id
-            text = turn.user_text
-            for branch in turn.branches:
-                if matches(env.snapshot(), branch.when):
-                    text = branch.user_text
-                    break
+            try:
+                text = turn.user_text
+                for branch in turn.branches:
+                    if matches(env.snapshot(), branch.when):
+                        text = branch.user_text
+                        break
+                definitions = env.definitions()
+            except Exception as exc:
+                raise InfrastructureError("Scenario context preparation failed") from exc
             recorder.emit("user_message", result={"text": text})
             history.append({"role": "user", "content": text})
             context = AgentContext(text, tuple(copy.deepcopy(history)),
-                                   tuple(env.definitions()), index)
+                                   tuple(definitions), index)
             final_response = await adapter.respond(context, call_tool)
             if runtime.failure:
                 raise runtime.failure
@@ -173,10 +185,17 @@ async def _run_case(case, adapter, config, *, clock=None):
             recorder.emit("agent_message", result={"text": final_response})
             history.append({"role": "assistant", "content": final_response})
 
+    timeout = asyncio.timeout(config.timeout_seconds)
     try:
-        await asyncio.wait_for(execute(), timeout=config.timeout_seconds)
+        async with timeout:
+            await execute()
+        if timeout.expired():
+            raise TimeoutError
     except TimeoutError:
-        status, failure = "timed_out", "execution_timeout"
+        if timeout.expired():
+            status, failure = "timed_out", "execution_timeout"
+        else:
+            status, failure = "agent_error", "adapter_failed"
     except BudgetExceeded as exc:
         status, failure = "budget_exhausted", str(exc)
     except ProviderError:
@@ -214,16 +233,42 @@ async def _run_case(case, adapter, config, *, clock=None):
                      run_config=config.model_copy(deep=True))
 
 
-async def run_batch(cases, adapter_factory: Callable[[], AgentAdapter], config, repeats=1):
+async def run_batch(cases, adapter_factory: Callable[[], AgentAdapter], config, repeats=1,
+                    *, on_result=None, stop_event=None):
+    """Drain active runs on stop; persist each result before taking the next job.
+
+    on_result may be synchronous or asynchronous. A persistence failure cancels
+    sibling workers and propagates to the caller rather than reporting success.
+    """
     if repeats < 1:
         raise ValueError("repeats must be positive")
-    semaphore = asyncio.Semaphore(config.concurrency)
+    queue = asyncio.Queue()
+    for case in cases:
+        for repetition in range(repeats):
+            queue.put_nowait((queue.qsize(), case, repetition))
+    results = {}
 
-    async def one(case, repetition):
-        async with semaphore:
+    async def worker():
+        while not queue.empty() and not (stop_event and stop_event.is_set()):
+            index, case, repetition = queue.get_nowait()
             run_config = config.model_copy(update={"seed": config.seed + repetition})
             run = await run_case(case, adapter_factory(), run_config)
             run.repetition_index = repetition
-            return run
+            if on_result is not None:
+                saved = on_result(run)
+                if inspect.isawaitable(saved):
+                    await saved
+            results[index] = run
+            queue.task_done()
+            # Offline adapters/tools may not await IO; give signals/other workers a turn.
+            await asyncio.sleep(0)
 
-    return await asyncio.gather(*(one(case, rep) for case in cases for rep in range(repeats)))
+    workers = [asyncio.create_task(worker()) for _ in range(min(config.concurrency, queue.qsize()))]
+    try:
+        await asyncio.gather(*workers)
+    finally:
+        for task in workers:
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(*workers, return_exceptions=True)
+    return [results[index] for index in sorted(results)]

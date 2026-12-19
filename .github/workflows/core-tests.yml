@@ -1,0 +1,41 @@
+name: Core offline tests
+
+on:
+  push:
+    branches: [core]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install package and offline test dependencies
+        run: python -m pip install ".[dev]"
+      - name: Ruff
+        run: python -m ruff check agentprobe tests/core examples/retail_agent docs/core/generate_contract_artifacts.py
+      - name: Offline unit, integration and published schema checks
+        run: python -m pytest -q tests/core
+      - name: Installed CLI smoke test
+        run: |
+          agentprobe validate-dataset examples/retail_agent/smoke.json
+          agentprobe run --dataset examples/retail_agent/smoke.json --agent reference --repeats 2 --concurrency 2 --seed 41 --output-dir runs/ci
+          agentprobe validate-runs runs/ci/runs.jsonl
+      - name: Save actual execution artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-runs-${{ matrix.os }}-py${{ matrix.python }}
+          path: runs/ci/runs.jsonl

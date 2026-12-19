@@ -42,3 +42,24 @@
 - Explicit opt-in, pricing and budget required; credentials/reasoning not persisted.
 - Validation: 42 offline tests passed using mock HTTP only. No live paid calls.
 - Provider compatibility and budget-estimate assumptions documented separately.
+
+## Stage 5
+
+- Installed execution CLI: case/RunRecord validation, single/batch runs,
+  agent configuration, repetition/seed/concurrency, fault files, timeouts,
+  local batch spend limits and incremental durable SQLite/JSONL output.
+- Three offline execution smoke cases and an actual engine-generated RunRecord
+  (`docs/core/examples/executed-run.json`), with grading consumption instructions.
+- Core CI configured for Python 3.11–3.14 on Linux/Windows: install, Ruff,
+  schema/model checks, offline integration tests and installed CLI smoke runs.
+  Remote CI results have not been inspected or claimed.
+- Engine review fixed adapter timeouts misclassified as deadlines, swallowed
+  infrastructure errors and cancellation-suppressed deadline success. Added
+  bounded batch workers, per-result persistence and cooperative shutdown/drain.
+- JSONL exports now fsync a unique temporary file and retry brief permission
+  failures. Tests verify durable recovery if export fails after SQLite commit.
+- One early CLI smoke run hit an unclassified persistence error; a repeat and a
+  36-run diagnostic batch succeeded. The original cause was not reproduced.
+- Validation before commit: 60 passed, 1 POSIX-only test skipped on Windows;
+  Ruff passed; six-run installed CLI batch and JSONL validation passed.
+- Clean-checkout installation is verified separately after creating the commit.

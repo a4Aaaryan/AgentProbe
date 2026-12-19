@@ -1,0 +1,11 @@
+{
+  "schedule": [
+    {
+      "fault_id": "lost-first-order",
+      "kind": "lost_response",
+      "tool_name": "place_order",
+      "invocation_number": 1
+    }
+  ],
+  "random_seed": 0
+}
