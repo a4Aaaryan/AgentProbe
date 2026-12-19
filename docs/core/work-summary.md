@@ -4,16 +4,15 @@ Updated: 19 December 2026.
 
 ## Current status
 
-Stages 0–7A are approved, committed and pushed to `core`. The current authorized
-batch is Stage 7B recovery/correctness followed by Stage 7C measurements, then
-pause for independent verification. Stage 7B passed all nine real-service CI
-jobs; Stage 7C measurements are complete. Paused for independent verification.
-Kubernetes is outside this batch.
-Development remains sequential.
+Stages 7B/7C passed independent review at `fc60f3d`. The final infrastructure
+milestone, Stage 8, is complete: minimal kind deployment using the existing
+distributed architecture, with actual cluster acceptance and all ten CI jobs
+passed. Work is stopped after Stage 8; minimal evaluation algorithms are next.
+All work stays on `core`, and development remains sequential.
 
 The latest tested implementation commit is:
 
-`42001773d666b6ed998487aaed85f19123e3d520` (Stage 7C)
+`b209d9cdbf71452aa1faa19c48679e444284adfa` (Stage 8)
 
 Stage 7B passed independently at `50c0afb96cfd71537dec589cdf1bcae3ad16061a`. See
 [handoff.md](handoff.md) for exact commands, environment requirements, verification
@@ -163,6 +162,7 @@ Each implemented stage was committed and pushed independently.
 | 7A: queue and PostgreSQL storage | `c538281f3d5d8598652dfa172db26f26e98af485` | 74 passed, 6 skipped locally; real distributed acceptance and all nine CI jobs passed |
 | 7B: fenced recovery and migrations | `50c0afb96cfd71537dec589cdf1bcae3ad16061a` | 75 passed, 20 skipped locally; 76 container and 26 distributed tests, all nine CI jobs passed |
 | 7C: measured scalability | `42001773d666b6ed998487aaed85f19123e3d520` | All nine CI jobs passed; eighteen measured batches, 864 logical results/attempts, evidence verified locally |
+| 8: minimal kind deployment | `b209d9cdbf71452aa1faa19c48679e444284adfa` | All ten CI jobs passed; actual cluster scaling, restart, forced recovery, persistence and graceful drain |
 
 Latest local checks on 19 December 2026 in the Windows/Python 3.12 environment:
 
@@ -296,6 +296,44 @@ and median/speedup arithmetic independently validated. The full measured evidenc
 is committed in [benchmarks/observations.json](benchmarks/observations.json), with
 the complete report and reproduction method in [scalability.md](scalability.md).
 
+## Stage 8: final infrastructure milestone
+
+Added a pinned local kind configuration and ordinary Kubernetes manifests:
+configurable worker Deployment, one Redis and one PostgreSQL Deployment/Service
+with PVCs, ConfigMaps, Secret references, resource requests/limits and authenticated
+health probes. The existing distributed image, queue, schema migration, recovery
+logic and CLI handle execution and export. An exec-only CLI utility pod has no
+listener or Service. The only associated core change is optional `--worker-id`
+for mapping lease ownership to pod names; UUID defaults and frozen contracts are
+unchanged. No new scheduler, API/microservice, pool, tuning or monitoring stack.
+
+[Stage 8 CI 50495667547](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50495667547)
+passed all ten jobs, including the native matrix and existing Docker/distributed
+acceptance (76 container tests, 26 distributed tests). The real kind v0.33.0 /
+Kubernetes v1.37.0 demonstration verified:
+
+- One worker completed six offline executions, then an idle SIGKILLed container
+  exited 137 and restarted Ready in the same pod with restart count 0 to 1.
+- Scaling to three pods produced three simultaneous active PostgreSQL owners.
+  A confirmed active worker was SIGKILLed, its pod forcibly deleted, its old
+  attempt abandoned, and its task committed at generation 2. The batch produced
+  twelve unique results in thirteen attempts, with three participating workers.
+- PostgreSQL pod recreation retained its PVC and byte-identical validated JSONL.
+- Separate graceful pod deletion drained the original active attempt in 11.94
+  seconds: one result/attempt and no recovery. Nineteen logical results committed
+  in twenty attempts across all three cluster batches. The cluster was cleaned up.
+
+Downloaded artifact 17312559167 matched its published SHA-256. All twelve exported
+RunRecords, ownership/fencing evidence, uniqueness, result fingerprints,
+persistence and graceful behavior were independently validated locally. Committed
+[cluster evidence](kind-evidence.json) and an
+[actual recovered record](examples/kubernetes-recovered-run.json) support review.
+The README now includes architecture, verified recovery, benchmarks and the demo;
+[kubernetes.md](kubernetes.md) gives exact startup, submission/export, failure
+demonstration and cleanup commands. Node/disk failure, partitions and production
+availability were not tested; deleting the kind cluster removes local volumes.
+No local Windows Docker or cluster execution is claimed.
+
 ## Stage status and remaining work
 
 | Stage | Planned work | Status |
@@ -306,14 +344,15 @@ the complete report and reproduction method in [scalability.md](scalability.md).
 | 7A | Redis task references, PostgreSQL unique logical results and on-demand exports | Completed and verified in CI |
 | 7B | Leases, retries, abandoned-task/stale-worker/outage recovery tests | Completed; all nine CI jobs passed |
 | 7C | Equivalent-workload 1/2/4/(optional 8)-worker benchmarks | Completed; repeated measured evidence verified and committed |
-| 8 | Local kind/Minikube deployment manifests, probes, secrets, resources and cluster validation | Not started |
+| 8 | Minimal kind deployment, probes, secrets, resources, CLI and actual cluster acceptance | Completed; all ten CI jobs passed |
 
 Standalone offline execution remains available without Docker or distributed
 services. Docker configuration, locked dependencies, optional supporting services
 and verification instructions are in [docker.md](docker.md). No local container
 builds or Kubernetes deployments have been completed locally. Distributed
 normal-path/recovery tests and repeated throughput measurements passed remotely
-on the recorded Ubuntu GitHub Actions host; no local Docker result is claimed.
+on the recorded Ubuntu GitHub Actions host. Actual kind deployment/scaling/recovery
+and persistence also passed there; no local Windows Docker result is claimed.
 
 ## Current limitations and sequential handoff
 
@@ -342,5 +381,6 @@ batches, fresh-install checks and CI passed; export/recovery protections and
 tests were added, but the original cause was not established. See the handoff
 for this and other remaining limitations.
 
-Stages 7B and 7C are complete. Work is paused for independent verification;
-Kubernetes and additional infrastructure require explicit authorization.
+Stage 8 is complete, committed and pushed. Infrastructure work is stopped.
+The next authorized milestone will focus on minimal evaluation algorithms;
+no evaluation implementation or additional infrastructure was added here.

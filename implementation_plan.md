@@ -6,7 +6,10 @@ The Final Infrastructure Sprint brief supersedes older conflicting requirements.
 Complete two or three stages per user-authorized batch, then stop for review.
 Current batch: Stage 8 only, then stop. The Final Infrastructure Milestone brief
 is the latest authority. Stages 7B/7C passed independent review at fc60f3d.
-Status: minimal kind deployment and actual cluster acceptance are in progress.
+Status: Stage 8 completed at b209d9c; all ten jobs passed in CI 50495667547,
+including actual kind scaling, forced recovery, graceful drain and persistence.
+Final handoff/evidence committed separately. Stop here; minimal evaluation
+algorithms are the next milestone and have not been implemented in this batch.
 
 ## Collaboration and invariants
 
@@ -130,7 +133,7 @@ SQLite environments per attempt and the native RunStore. Export distributed
 JSONL on demand/after batch, never rebuild it after each result. Provide a tested
 offline submission, multiple-worker, persistence and export path. Commit/push.
 
-## Stage 7B — recovery and correctness (current authorized batch)
+## Stage 7B — recovery and correctness (completed prior batch)
 
 Implement optional Redis-backed distribution with bounded concurrency,
 acknowledgements, leases/recovery, bounded retries, stable task IDs and atomic
@@ -174,6 +177,9 @@ speedup, CPU/RAM and container limits. Stop after 7C, update summary/handoff and
 await independent verification. Do not start Kubernetes, Prometheus, Grafana,
 Helm or distributed paid execution in this batch. Evaluation engine, dataset and
 scientific benchmarks remain the next major development priority.
+
+The prior 7B/7C stop checkpoint was fulfilled and independently approved. The
+latest user authorization permits only the Stage 8 scope below, then stop.
 
 ## Stage 8 — local Kubernetes
 

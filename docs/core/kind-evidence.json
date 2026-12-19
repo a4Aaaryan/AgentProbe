@@ -1,0 +1,1091 @@
+{
+  "cluster_name": "agentprobe-074ce9f2",
+  "context": "kind-agentprobe-074ce9f2",
+  "source_revision": "b209d9cdbf71452aa1faa19c48679e444284adfa",
+  "versions": {
+    "kind": "kind v0.33.0 go1.26.7 linux/amd64",
+    "kubernetes": {
+      "clientVersion": {
+        "major": "1",
+        "minor": "37",
+        "gitVersion": "v1.37.0",
+        "gitCommit": "f54c212e3a2f75d674b717a9b29052b20b60aefc",
+        "gitTreeState": "clean",
+        "buildDate": "2026-08-26T10:48:06Z",
+        "goVersion": "go1.26.6",
+        "compiler": "gc",
+        "platform": "linux/amd64"
+      },
+      "kustomizeVersion": "v5.8.1",
+      "serverVersion": {
+        "major": "1",
+        "minor": "37",
+        "emulationMajor": "1",
+        "emulationMinor": "37",
+        "minCompatibilityMajor": "1",
+        "minCompatibilityMinor": "36",
+        "gitVersion": "v1.37.0",
+        "gitCommit": "f54c212e3a2f75d674b717a9b29052b20b60aefc",
+        "gitTreeState": "clean",
+        "buildDate": "2026-08-26T10:44:25Z",
+        "goVersion": "go1.26.6",
+        "compiler": "gc",
+        "platform": "linux/amd64"
+      }
+    },
+    "node": {
+      "architecture": "amd64",
+      "bootID": "261dc7eb-a83e-48c2-aa6a-f611788609e7",
+      "containerRuntimeVersion": "containerd://2.3.4",
+      "kernelVersion": "7.0.0-1024-azure",
+      "kubeProxyVersion": "",
+      "kubeletVersion": "v1.37.0",
+      "machineID": "3d46188602f345d7bb05141eb49754b4",
+      "operatingSystem": "linux",
+      "osImage": "Debian GNU/Linux 13 (trixie)",
+      "runningInUserNamespace": false,
+      "swap": {
+        "capacity": 3221221376
+      },
+      "systemUUID": "04f2b142-61f4-42da-a1e5-9f493a0a820b"
+    }
+  },
+  "single_worker": {
+    "attempts": [
+      {
+        "attempt_id": "f71be918-9616-4be8-8f12-87943425a033",
+        "diagnostics": {},
+        "finished_at": "2026-12-19 13:56:49.335855+00:00",
+        "generation": 1,
+        "started_at": "2026-12-19 13:56:49.319173+00:00",
+        "state": "completed",
+        "task_id": "0921dde5749f464d020dde62aa8ecb591c85ccf1d50c37f7952030d4c882f728",
+        "worker_id": "worker-7f988bdbb4-gf8qx-0"
+      },
+      {
+        "attempt_id": "31bb82f9-3874-4360-a913-93e0071b6cd4",
+        "diagnostics": {},
+        "finished_at": "2026-12-19 13:56:49.404984+00:00",
+        "generation": 1,
+        "started_at": "2026-12-19 13:56:49.388146+00:00",
+        "state": "completed",
+        "task_id": "0954e83f3ab0b26496ec0a36ca859334ee1e8e093213f1b8b9d415939ff67ea3",
+        "worker_id": "worker-7f988bdbb4-gf8qx-0"
+      },
+      {
+        "attempt_id": "670c6477-55cc-4377-ab77-09de4eebf5b1",
+        "diagnostics": {},
+        "finished_at": "2026-12-19 13:56:49.489771+00:00",
+        "generation": 1,
+        "started_at": "2026-12-19 13:56:49.415392+00:00",
+        "state": "completed",
+        "task_id": "353b8d973db6947d99b07d77af0096ead3e52d8f1b7b3725a75a7630cf05e2dc",
+        "worker_id": "worker-7f988bdbb4-gf8qx-0"
+      },
+      {
+        "attempt_id": "ee1834fa-2d11-448e-8580-f085e389c19c",
+        "diagnostics": {},
+        "finished_at": "2026-12-19 13:56:49.518076+00:00",
+        "generation": 1,
+        "started_at": "2026-12-19 13:56:49.501974+00:00",
+        "state": "completed",
+        "task_id": "6179b38a7b9132ccb0a12ae4bcc63ac48e5410d4fcdaba61012e275b77e81390",
+        "worker_id": "worker-7f988bdbb4-gf8qx-0"
+      },
+      {
+        "attempt_id": "966b14fa-168a-46d8-9db4-03fdd1ada00e",
+        "diagnostics": {},
+        "finished_at": "2026-12-19 13:56:49.596161+00:00",
+        "generation": 1,
+        "started_at": "2026-12-19 13:56:49.528744+00:00",
+        "state": "completed",
+        "task_id": "6d86cb554fd573a2119e231c96db25fc4f47bd36e6c306565ab890fd6ada1738",
+        "worker_id": "worker-7f988bdbb4-gf8qx-0"
+      },
+      {
+        "attempt_id": "a1e91bd2-2fad-475e-8648-010529619dbf",
+        "diagnostics": {},
+        "finished_at": "2026-12-19 13:56:49.624783+00:00",
+        "generation": 1,
+        "started_at": "2026-12-19 13:56:49.610299+00:00",
+        "state": "completed",
+        "task_id": "e82ff6ec34332ddcd89e31741eef40d3b24a5944e67e777edded2409ef6a7a9d",
+        "worker_id": "worker-7f988bdbb4-gf8qx-0"
+      }
+    ],
+    "results": [
+      {
+        "attempt_id": "f71be918-9616-4be8-8f12-87943425a033",
+        "body_fingerprint": "e45e30e705cdb0e17375960f9924abc7360f052222781a6cc8cc71ca8930fe8f",
+        "execution_status": "completed",
+        "run_id": "f71be918-9616-4be8-8f12-87943425a033",
+        "task_id": "0921dde5749f464d020dde62aa8ecb591c85ccf1d50c37f7952030d4c882f728",
+        "worker_id": "worker-7f988bdbb4-gf8qx-0"
+      },
+      {
+        "attempt_id": "31bb82f9-3874-4360-a913-93e0071b6cd4",
+        "body_fingerprint": "e1793ecb3fdc7d96b98d85553d0f94f737c5563cbc58111c8b94811ed28e1ae2",
+        "execution_status": "completed",
+        "run_id": "31bb82f9-3874-4360-a913-93e0071b6cd4",
+        "task_id": "0954e83f3ab0b26496ec0a36ca859334ee1e8e093213f1b8b9d415939ff67ea3",
+        "worker_id": "worker-7f988bdbb4-gf8qx-0"
+      },
+      {
+        "attempt_id": "670c6477-55cc-4377-ab77-09de4eebf5b1",
+        "body_fingerprint": "10bdd06f8143498f634d8c74e2920ede259321aa263de740c5ee81df03514a3d",
+        "execution_status": "completed",
+        "run_id": "670c6477-55cc-4377-ab77-09de4eebf5b1",
+        "task_id": "353b8d973db6947d99b07d77af0096ead3e52d8f1b7b3725a75a7630cf05e2dc",
+        "worker_id": "worker-7f988bdbb4-gf8qx-0"
+      },
+      {
+        "attempt_id": "ee1834fa-2d11-448e-8580-f085e389c19c",
+        "body_fingerprint": "083adda9fac165ddb1e892fde899002e89d38da1ad2e28f2287f04ad6cb78100",
+        "execution_status": "completed",
+        "run_id": "ee1834fa-2d11-448e-8580-f085e389c19c",
+        "task_id": "6179b38a7b9132ccb0a12ae4bcc63ac48e5410d4fcdaba61012e275b77e81390",
+        "worker_id": "worker-7f988bdbb4-gf8qx-0"
+      },
+      {
+        "attempt_id": "966b14fa-168a-46d8-9db4-03fdd1ada00e",
+        "body_fingerprint": "1f5b4e185dea892c9e9bf71c729f354e9b3b286e05ab573b53c7a71440f865c8",
+        "execution_status": "completed",
+        "run_id": "966b14fa-168a-46d8-9db4-03fdd1ada00e",
+        "task_id": "6d86cb554fd573a2119e231c96db25fc4f47bd36e6c306565ab890fd6ada1738",
+        "worker_id": "worker-7f988bdbb4-gf8qx-0"
+      },
+      {
+        "attempt_id": "a1e91bd2-2fad-475e-8648-010529619dbf",
+        "body_fingerprint": "1f3858cc34a45f6bfbc783f3692ba62088921551091b78b1fcbf339831d1cf12",
+        "execution_status": "completed",
+        "run_id": "a1e91bd2-2fad-475e-8648-010529619dbf",
+        "task_id": "e82ff6ec34332ddcd89e31741eef40d3b24a5944e67e777edded2409ef6a7a9d",
+        "worker_id": "worker-7f988bdbb4-gf8qx-0"
+      }
+    ],
+    "status": {
+      "batch_id": "kind-single-e4f6d89c",
+      "committed_results": 6,
+      "execution_attempts": 6,
+      "finished": true,
+      "infrastructure_failed_attempts": 0,
+      "states": {
+        "completed": 6
+      },
+      "terminal_tasks": 6,
+      "total_tasks": 6,
+      "unpublished_tasks": 0
+    },
+    "tasks": [
+      {
+        "active_attempt_id": "f71be918-9616-4be8-8f12-87943425a033",
+        "generation": 1,
+        "lease_active": null,
+        "lease_until": null,
+        "owner": "worker-7f988bdbb4-gf8qx-0",
+        "state": "completed",
+        "task_id": "0921dde5749f464d020dde62aa8ecb591c85ccf1d50c37f7952030d4c882f728"
+      },
+      {
+        "active_attempt_id": "31bb82f9-3874-4360-a913-93e0071b6cd4",
+        "generation": 1,
+        "lease_active": null,
+        "lease_until": null,
+        "owner": "worker-7f988bdbb4-gf8qx-0",
+        "state": "completed",
+        "task_id": "0954e83f3ab0b26496ec0a36ca859334ee1e8e093213f1b8b9d415939ff67ea3"
+      },
+      {
+        "active_attempt_id": "670c6477-55cc-4377-ab77-09de4eebf5b1",
+        "generation": 1,
+        "lease_active": null,
+        "lease_until": null,
+        "owner": "worker-7f988bdbb4-gf8qx-0",
+        "state": "completed",
+        "task_id": "353b8d973db6947d99b07d77af0096ead3e52d8f1b7b3725a75a7630cf05e2dc"
+      },
+      {
+        "active_attempt_id": "ee1834fa-2d11-448e-8580-f085e389c19c",
+        "generation": 1,
+        "lease_active": null,
+        "lease_until": null,
+        "owner": "worker-7f988bdbb4-gf8qx-0",
+        "state": "completed",
+        "task_id": "6179b38a7b9132ccb0a12ae4bcc63ac48e5410d4fcdaba61012e275b77e81390"
+      },
+      {
+        "active_attempt_id": "966b14fa-168a-46d8-9db4-03fdd1ada00e",
+        "generation": 1,
+        "lease_active": null,
+        "lease_until": null,
+        "owner": "worker-7f988bdbb4-gf8qx-0",
+        "state": "completed",
+        "task_id": "6d86cb554fd573a2119e231c96db25fc4f47bd36e6c306565ab890fd6ada1738"
+      },
+      {
+        "active_attempt_id": "a1e91bd2-2fad-475e-8648-010529619dbf",
+        "generation": 1,
+        "lease_active": null,
+        "lease_until": null,
+        "owner": "worker-7f988bdbb4-gf8qx-0",
+        "state": "completed",
+        "task_id": "e82ff6ec34332ddcd89e31741eef40d3b24a5944e67e777edded2409ef6a7a9d"
+      }
+    ]
+  },
+  "container_restart": {
+    "pod": "worker-7f988bdbb4-gf8qx",
+    "pod_uid": "216fb621-daef-4681-a013-2dc7f6cc918d",
+    "container_id": "35aa33f38b9eeaa863bac28e15e0e4a94e73993e724230ecf35e30018c2c91fd",
+    "node_pid": 5725,
+    "exit_code": 137,
+    "restart_count_before": 0,
+    "restarted": {
+      "pod_uid": "216fb621-daef-4681-a013-2dc7f6cc918d",
+      "restart_count": 1
+    }
+  },
+  "scaled_pods": [
+    {
+      "name": "worker-7f988bdbb4-btbpm",
+      "uid": "4ce2e8ea-fdf8-49bf-b8a2-1b8f7db23538"
+    },
+    {
+      "name": "worker-7f988bdbb4-gf8qx",
+      "uid": "216fb621-daef-4681-a013-2dc7f6cc918d"
+    },
+    {
+      "name": "worker-7f988bdbb4-h88zd",
+      "uid": "2634e084-9cb0-44c1-85cf-e10d001c29e6"
+    }
+  ],
+  "forced_failure": {
+    "confirmed_active_task": {
+      "active_attempt_id": "f99864b8-93b6-4b1e-b03b-f8faef05ee38",
+      "generation": 1,
+      "lease_active": true,
+      "lease_until": "2026-12-19 13:57:34.996571+00:00",
+      "owner": "worker-7f988bdbb4-btbpm-0",
+      "state": "running",
+      "task_id": "085dfea125537b63c22200e0f2baa257655c631e91ff0c1dcd5b8cba59085093"
+    },
+    "simultaneously_active": [
+      {
+        "active_attempt_id": "f99864b8-93b6-4b1e-b03b-f8faef05ee38",
+        "generation": 1,
+        "lease_active": true,
+        "lease_until": "2026-12-19 13:57:34.996571+00:00",
+        "owner": "worker-7f988bdbb4-btbpm-0",
+        "state": "running",
+        "task_id": "085dfea125537b63c22200e0f2baa257655c631e91ff0c1dcd5b8cba59085093"
+      },
+      {
+        "active_attempt_id": "be20cf96-1bf0-4d89-9977-f9cfe19f34ac",
+        "generation": 1,
+        "lease_active": true,
+        "lease_until": "2026-12-19 13:57:35.034534+00:00",
+        "owner": "worker-7f988bdbb4-gf8qx-0",
+        "state": "running",
+        "task_id": "33ff9ef0d385ef0c1b6b3c20f08f6bbf8ab40adc6f0c048e6477c5f36e084f87"
+      },
+      {
+        "active_attempt_id": "07520ab2-02db-4bd2-aa59-962077ee434c",
+        "generation": 1,
+        "lease_active": true,
+        "lease_until": "2026-12-19 13:57:35.075482+00:00",
+        "owner": "worker-7f988bdbb4-h88zd-0",
+        "state": "running",
+        "task_id": "3e6d5e37709c43804c2dcf723897715fa19e6ef406ec5410e8da92a47092a3ea"
+      }
+    ],
+    "pod": "worker-7f988bdbb4-btbpm",
+    "pod_uid": "4ce2e8ea-fdf8-49bf-b8a2-1b8f7db23538",
+    "container_id": "f7f103f19330478fc0e03c4bde526c83c1bf70b0d36e0f77cf354dd3e416e5d0",
+    "node_pid": 6526,
+    "exit_code": 137,
+    "restart_count_before": 0,
+    "after_recovery": {
+      "attempts": [
+        {
+          "attempt_id": "f99864b8-93b6-4b1e-b03b-f8faef05ee38",
+          "diagnostics": {
+            "code": "lease_expired"
+          },
+          "finished_at": "2026-12-19 13:57:36.643983+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:04.997047+00:00",
+          "state": "abandoned",
+          "task_id": "085dfea125537b63c22200e0f2baa257655c631e91ff0c1dcd5b8cba59085093",
+          "worker_id": "worker-7f988bdbb4-btbpm-0"
+        },
+        {
+          "attempt_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:56.550680+00:00",
+          "generation": 2,
+          "started_at": "2026-12-19 13:57:44.531556+00:00",
+          "state": "completed",
+          "task_id": "085dfea125537b63c22200e0f2baa257655c631e91ff0c1dcd5b8cba59085093",
+          "worker_id": "worker-7f988bdbb4-nc9q6-0"
+        },
+        {
+          "attempt_id": "be20cf96-1bf0-4d89-9977-f9cfe19f34ac",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:17.057974+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:05.035318+00:00",
+          "state": "completed",
+          "task_id": "33ff9ef0d385ef0c1b6b3c20f08f6bbf8ab40adc6f0c048e6477c5f36e084f87",
+          "worker_id": "worker-7f988bdbb4-gf8qx-0"
+        },
+        {
+          "attempt_id": "07520ab2-02db-4bd2-aa59-962077ee434c",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:17.099880+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:05.075990+00:00",
+          "state": "completed",
+          "task_id": "3e6d5e37709c43804c2dcf723897715fa19e6ef406ec5410e8da92a47092a3ea",
+          "worker_id": "worker-7f988bdbb4-h88zd-0"
+        },
+        {
+          "attempt_id": "0d31e5e0-8e29-4568-a654-e239f8008698",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:20.392071+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:08.370871+00:00",
+          "state": "completed",
+          "task_id": "465ff273b97fc35f8c497c9087202b5eb69450b8ed4770244dfd345fe729e9d8",
+          "worker_id": "worker-7f988bdbb4-nc9q6-0"
+        },
+        {
+          "attempt_id": "6e251e7d-4f3c-4a38-988e-838202e9d14d",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:29.090094+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:17.069633+00:00",
+          "state": "completed",
+          "task_id": "7cfd016370cbfc8d3d5ec051a861ed2b4a0a1410d8c6f755362840c639b773fa",
+          "worker_id": "worker-7f988bdbb4-gf8qx-0"
+        },
+        {
+          "attempt_id": "89e2f899-3b18-47a8-8fdc-477493c46810",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:29.128691+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:17.109396+00:00",
+          "state": "completed",
+          "task_id": "7d87994222a8c92fd08a2ceaa5de2749a9fea03ecb22429e0fbf6e8435a2313f",
+          "worker_id": "worker-7f988bdbb4-h88zd-0"
+        },
+        {
+          "attempt_id": "97d6ae4e-2a14-4b88-8557-213882bb8a05",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:32.436787+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:20.410119+00:00",
+          "state": "completed",
+          "task_id": "bb80885a19127d270a5b9ba5368f92f773113feeb3e14af02321f281b5c28653",
+          "worker_id": "worker-7f988bdbb4-nc9q6-0"
+        },
+        {
+          "attempt_id": "87f28ea5-2c9c-45b7-be24-1645347f6ae8",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:41.129852+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:29.109087+00:00",
+          "state": "completed",
+          "task_id": "cc4f7b5c6546822dfc0425cde84f19e5d0297dd345aae85648c1635cd906a738",
+          "worker_id": "worker-7f988bdbb4-gf8qx-0"
+        },
+        {
+          "attempt_id": "eb57b7c8-0b18-451f-a3f8-d5c451ce3e9d",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:41.165385+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:29.147213+00:00",
+          "state": "completed",
+          "task_id": "cf6e3213bcf9ff5cf34291a1b262916f48e75900d939158661204761f3e72ba7",
+          "worker_id": "worker-7f988bdbb4-h88zd-0"
+        },
+        {
+          "attempt_id": "02bfe05f-10bd-4c30-805e-4db5a74cf827",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:44.488708+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:32.469461+00:00",
+          "state": "completed",
+          "task_id": "d5e0dd9110f1459801a24b8717d3b95a31e6c519cc9cb7297d76ffab71b81a8f",
+          "worker_id": "worker-7f988bdbb4-nc9q6-0"
+        },
+        {
+          "attempt_id": "2f85dd7f-564e-46d4-b3d0-324dbdb2a761",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:53.174355+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:41.148984+00:00",
+          "state": "completed",
+          "task_id": "dd511fa12e4793e7796b8bc8c1747c3ceeb6bb72c738278d494fff1e09deb056",
+          "worker_id": "worker-7f988bdbb4-gf8qx-0"
+        },
+        {
+          "attempt_id": "9ac429d3-c306-4262-bb6f-4e62f8e547fc",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:53.206498+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:41.185484+00:00",
+          "state": "completed",
+          "task_id": "ec52331f66c0406899f3211375d029b1bb1af6366ae2b8b789f96e9e52068c08",
+          "worker_id": "worker-7f988bdbb4-h88zd-0"
+        }
+      ],
+      "results": [
+        {
+          "attempt_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+          "body_fingerprint": "c45050cc956394329ab56c430174c4bad8e2303154dcacfe08c5df1af2592e60",
+          "execution_status": "completed",
+          "run_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+          "task_id": "085dfea125537b63c22200e0f2baa257655c631e91ff0c1dcd5b8cba59085093",
+          "worker_id": "worker-7f988bdbb4-nc9q6-0"
+        },
+        {
+          "attempt_id": "be20cf96-1bf0-4d89-9977-f9cfe19f34ac",
+          "body_fingerprint": "62005df13ae19a4ff6c225842e3188ca5a52498b258109ce2f239404d93171f2",
+          "execution_status": "completed",
+          "run_id": "be20cf96-1bf0-4d89-9977-f9cfe19f34ac",
+          "task_id": "33ff9ef0d385ef0c1b6b3c20f08f6bbf8ab40adc6f0c048e6477c5f36e084f87",
+          "worker_id": "worker-7f988bdbb4-gf8qx-0"
+        },
+        {
+          "attempt_id": "07520ab2-02db-4bd2-aa59-962077ee434c",
+          "body_fingerprint": "ea729a0e24733c435b45e4f897dfd3833cc4b034a61b2d93795483f385543b13",
+          "execution_status": "completed",
+          "run_id": "07520ab2-02db-4bd2-aa59-962077ee434c",
+          "task_id": "3e6d5e37709c43804c2dcf723897715fa19e6ef406ec5410e8da92a47092a3ea",
+          "worker_id": "worker-7f988bdbb4-h88zd-0"
+        },
+        {
+          "attempt_id": "0d31e5e0-8e29-4568-a654-e239f8008698",
+          "body_fingerprint": "40e88cbd7180660113f5c5f0509107c73aeb44ea3a87e439af860bc8969407ac",
+          "execution_status": "completed",
+          "run_id": "0d31e5e0-8e29-4568-a654-e239f8008698",
+          "task_id": "465ff273b97fc35f8c497c9087202b5eb69450b8ed4770244dfd345fe729e9d8",
+          "worker_id": "worker-7f988bdbb4-nc9q6-0"
+        },
+        {
+          "attempt_id": "6e251e7d-4f3c-4a38-988e-838202e9d14d",
+          "body_fingerprint": "f061bbe138bbb0b11694cceb44ed5637031d754c86359f95e4e79b419dee6b64",
+          "execution_status": "completed",
+          "run_id": "6e251e7d-4f3c-4a38-988e-838202e9d14d",
+          "task_id": "7cfd016370cbfc8d3d5ec051a861ed2b4a0a1410d8c6f755362840c639b773fa",
+          "worker_id": "worker-7f988bdbb4-gf8qx-0"
+        },
+        {
+          "attempt_id": "89e2f899-3b18-47a8-8fdc-477493c46810",
+          "body_fingerprint": "65d02863c16a3e742b1e8aefbc661f20a94fa1d1474eaf1e02717c354dbdb1f2",
+          "execution_status": "completed",
+          "run_id": "89e2f899-3b18-47a8-8fdc-477493c46810",
+          "task_id": "7d87994222a8c92fd08a2ceaa5de2749a9fea03ecb22429e0fbf6e8435a2313f",
+          "worker_id": "worker-7f988bdbb4-h88zd-0"
+        },
+        {
+          "attempt_id": "97d6ae4e-2a14-4b88-8557-213882bb8a05",
+          "body_fingerprint": "566bb50cb7a28c83830dbfedfa02d0ccf60aa612aec3cfa9ab6e43460b6e3ec6",
+          "execution_status": "completed",
+          "run_id": "97d6ae4e-2a14-4b88-8557-213882bb8a05",
+          "task_id": "bb80885a19127d270a5b9ba5368f92f773113feeb3e14af02321f281b5c28653",
+          "worker_id": "worker-7f988bdbb4-nc9q6-0"
+        },
+        {
+          "attempt_id": "87f28ea5-2c9c-45b7-be24-1645347f6ae8",
+          "body_fingerprint": "ba0760b60216b59efcba44705dd0579a95363bee7dec6bfa5f4fa3ae4867ed20",
+          "execution_status": "completed",
+          "run_id": "87f28ea5-2c9c-45b7-be24-1645347f6ae8",
+          "task_id": "cc4f7b5c6546822dfc0425cde84f19e5d0297dd345aae85648c1635cd906a738",
+          "worker_id": "worker-7f988bdbb4-gf8qx-0"
+        },
+        {
+          "attempt_id": "eb57b7c8-0b18-451f-a3f8-d5c451ce3e9d",
+          "body_fingerprint": "0840cf42990c34c5d25835897a6dec2eaa0ccd13854c5908926055f374bfe342",
+          "execution_status": "completed",
+          "run_id": "eb57b7c8-0b18-451f-a3f8-d5c451ce3e9d",
+          "task_id": "cf6e3213bcf9ff5cf34291a1b262916f48e75900d939158661204761f3e72ba7",
+          "worker_id": "worker-7f988bdbb4-h88zd-0"
+        },
+        {
+          "attempt_id": "02bfe05f-10bd-4c30-805e-4db5a74cf827",
+          "body_fingerprint": "7a42fbac4bd2e12ffd71fa497dcda2106398eee4e487fc48f761cf1512643b27",
+          "execution_status": "completed",
+          "run_id": "02bfe05f-10bd-4c30-805e-4db5a74cf827",
+          "task_id": "d5e0dd9110f1459801a24b8717d3b95a31e6c519cc9cb7297d76ffab71b81a8f",
+          "worker_id": "worker-7f988bdbb4-nc9q6-0"
+        },
+        {
+          "attempt_id": "2f85dd7f-564e-46d4-b3d0-324dbdb2a761",
+          "body_fingerprint": "17bc574620357ecb7dbbc6eeef79ef5e6623759546cbf426b053487468307ea4",
+          "execution_status": "completed",
+          "run_id": "2f85dd7f-564e-46d4-b3d0-324dbdb2a761",
+          "task_id": "dd511fa12e4793e7796b8bc8c1747c3ceeb6bb72c738278d494fff1e09deb056",
+          "worker_id": "worker-7f988bdbb4-gf8qx-0"
+        },
+        {
+          "attempt_id": "9ac429d3-c306-4262-bb6f-4e62f8e547fc",
+          "body_fingerprint": "89b3f2d9b74db4e12f07f425f89aee17dbbab31389dd0950649869e3f21a16b2",
+          "execution_status": "completed",
+          "run_id": "9ac429d3-c306-4262-bb6f-4e62f8e547fc",
+          "task_id": "ec52331f66c0406899f3211375d029b1bb1af6366ae2b8b789f96e9e52068c08",
+          "worker_id": "worker-7f988bdbb4-h88zd-0"
+        }
+      ],
+      "status": {
+        "batch_id": "kind-forced-560b768f",
+        "committed_results": 12,
+        "execution_attempts": 13,
+        "finished": true,
+        "infrastructure_failed_attempts": 1,
+        "states": {
+          "completed": 12
+        },
+        "terminal_tasks": 12,
+        "total_tasks": 12,
+        "unpublished_tasks": 0
+      },
+      "tasks": [
+        {
+          "active_attempt_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+          "generation": 2,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-nc9q6-0",
+          "state": "completed",
+          "task_id": "085dfea125537b63c22200e0f2baa257655c631e91ff0c1dcd5b8cba59085093"
+        },
+        {
+          "active_attempt_id": "be20cf96-1bf0-4d89-9977-f9cfe19f34ac",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-gf8qx-0",
+          "state": "completed",
+          "task_id": "33ff9ef0d385ef0c1b6b3c20f08f6bbf8ab40adc6f0c048e6477c5f36e084f87"
+        },
+        {
+          "active_attempt_id": "07520ab2-02db-4bd2-aa59-962077ee434c",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-h88zd-0",
+          "state": "completed",
+          "task_id": "3e6d5e37709c43804c2dcf723897715fa19e6ef406ec5410e8da92a47092a3ea"
+        },
+        {
+          "active_attempt_id": "0d31e5e0-8e29-4568-a654-e239f8008698",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-nc9q6-0",
+          "state": "completed",
+          "task_id": "465ff273b97fc35f8c497c9087202b5eb69450b8ed4770244dfd345fe729e9d8"
+        },
+        {
+          "active_attempt_id": "6e251e7d-4f3c-4a38-988e-838202e9d14d",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-gf8qx-0",
+          "state": "completed",
+          "task_id": "7cfd016370cbfc8d3d5ec051a861ed2b4a0a1410d8c6f755362840c639b773fa"
+        },
+        {
+          "active_attempt_id": "89e2f899-3b18-47a8-8fdc-477493c46810",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-h88zd-0",
+          "state": "completed",
+          "task_id": "7d87994222a8c92fd08a2ceaa5de2749a9fea03ecb22429e0fbf6e8435a2313f"
+        },
+        {
+          "active_attempt_id": "97d6ae4e-2a14-4b88-8557-213882bb8a05",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-nc9q6-0",
+          "state": "completed",
+          "task_id": "bb80885a19127d270a5b9ba5368f92f773113feeb3e14af02321f281b5c28653"
+        },
+        {
+          "active_attempt_id": "87f28ea5-2c9c-45b7-be24-1645347f6ae8",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-gf8qx-0",
+          "state": "completed",
+          "task_id": "cc4f7b5c6546822dfc0425cde84f19e5d0297dd345aae85648c1635cd906a738"
+        },
+        {
+          "active_attempt_id": "eb57b7c8-0b18-451f-a3f8-d5c451ce3e9d",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-h88zd-0",
+          "state": "completed",
+          "task_id": "cf6e3213bcf9ff5cf34291a1b262916f48e75900d939158661204761f3e72ba7"
+        },
+        {
+          "active_attempt_id": "02bfe05f-10bd-4c30-805e-4db5a74cf827",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-nc9q6-0",
+          "state": "completed",
+          "task_id": "d5e0dd9110f1459801a24b8717d3b95a31e6c519cc9cb7297d76ffab71b81a8f"
+        },
+        {
+          "active_attempt_id": "2f85dd7f-564e-46d4-b3d0-324dbdb2a761",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-gf8qx-0",
+          "state": "completed",
+          "task_id": "dd511fa12e4793e7796b8bc8c1747c3ceeb6bb72c738278d494fff1e09deb056"
+        },
+        {
+          "active_attempt_id": "9ac429d3-c306-4262-bb6f-4e62f8e547fc",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-h88zd-0",
+          "state": "completed",
+          "task_id": "ec52331f66c0406899f3211375d029b1bb1af6366ae2b8b789f96e9e52068c08"
+        }
+      ]
+    }
+  },
+  "postgres_persistence": {
+    "pvc_uid": "80743029-3dd8-4c59-b809-416f9a72e86c",
+    "volume_name": "pvc-80743029-3dd8-4c59-b809-416f9a72e86c",
+    "old_pod_uid": "efefdb0a-73df-4e9a-a8c0-fb5b038da852",
+    "new_pod_uid": "2ad2251b-4839-40d5-915b-5c1ab635632e",
+    "identical_export": true,
+    "results_after_recreation": {
+      "attempts": [
+        {
+          "attempt_id": "f99864b8-93b6-4b1e-b03b-f8faef05ee38",
+          "diagnostics": {
+            "code": "lease_expired"
+          },
+          "finished_at": "2026-12-19 13:57:36.643983+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:04.997047+00:00",
+          "state": "abandoned",
+          "task_id": "085dfea125537b63c22200e0f2baa257655c631e91ff0c1dcd5b8cba59085093",
+          "worker_id": "worker-7f988bdbb4-btbpm-0"
+        },
+        {
+          "attempt_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:56.550680+00:00",
+          "generation": 2,
+          "started_at": "2026-12-19 13:57:44.531556+00:00",
+          "state": "completed",
+          "task_id": "085dfea125537b63c22200e0f2baa257655c631e91ff0c1dcd5b8cba59085093",
+          "worker_id": "worker-7f988bdbb4-nc9q6-0"
+        },
+        {
+          "attempt_id": "be20cf96-1bf0-4d89-9977-f9cfe19f34ac",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:17.057974+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:05.035318+00:00",
+          "state": "completed",
+          "task_id": "33ff9ef0d385ef0c1b6b3c20f08f6bbf8ab40adc6f0c048e6477c5f36e084f87",
+          "worker_id": "worker-7f988bdbb4-gf8qx-0"
+        },
+        {
+          "attempt_id": "07520ab2-02db-4bd2-aa59-962077ee434c",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:17.099880+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:05.075990+00:00",
+          "state": "completed",
+          "task_id": "3e6d5e37709c43804c2dcf723897715fa19e6ef406ec5410e8da92a47092a3ea",
+          "worker_id": "worker-7f988bdbb4-h88zd-0"
+        },
+        {
+          "attempt_id": "0d31e5e0-8e29-4568-a654-e239f8008698",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:20.392071+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:08.370871+00:00",
+          "state": "completed",
+          "task_id": "465ff273b97fc35f8c497c9087202b5eb69450b8ed4770244dfd345fe729e9d8",
+          "worker_id": "worker-7f988bdbb4-nc9q6-0"
+        },
+        {
+          "attempt_id": "6e251e7d-4f3c-4a38-988e-838202e9d14d",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:29.090094+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:17.069633+00:00",
+          "state": "completed",
+          "task_id": "7cfd016370cbfc8d3d5ec051a861ed2b4a0a1410d8c6f755362840c639b773fa",
+          "worker_id": "worker-7f988bdbb4-gf8qx-0"
+        },
+        {
+          "attempt_id": "89e2f899-3b18-47a8-8fdc-477493c46810",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:29.128691+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:17.109396+00:00",
+          "state": "completed",
+          "task_id": "7d87994222a8c92fd08a2ceaa5de2749a9fea03ecb22429e0fbf6e8435a2313f",
+          "worker_id": "worker-7f988bdbb4-h88zd-0"
+        },
+        {
+          "attempt_id": "97d6ae4e-2a14-4b88-8557-213882bb8a05",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:32.436787+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:20.410119+00:00",
+          "state": "completed",
+          "task_id": "bb80885a19127d270a5b9ba5368f92f773113feeb3e14af02321f281b5c28653",
+          "worker_id": "worker-7f988bdbb4-nc9q6-0"
+        },
+        {
+          "attempt_id": "87f28ea5-2c9c-45b7-be24-1645347f6ae8",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:41.129852+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:29.109087+00:00",
+          "state": "completed",
+          "task_id": "cc4f7b5c6546822dfc0425cde84f19e5d0297dd345aae85648c1635cd906a738",
+          "worker_id": "worker-7f988bdbb4-gf8qx-0"
+        },
+        {
+          "attempt_id": "eb57b7c8-0b18-451f-a3f8-d5c451ce3e9d",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:41.165385+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:29.147213+00:00",
+          "state": "completed",
+          "task_id": "cf6e3213bcf9ff5cf34291a1b262916f48e75900d939158661204761f3e72ba7",
+          "worker_id": "worker-7f988bdbb4-h88zd-0"
+        },
+        {
+          "attempt_id": "02bfe05f-10bd-4c30-805e-4db5a74cf827",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:44.488708+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:32.469461+00:00",
+          "state": "completed",
+          "task_id": "d5e0dd9110f1459801a24b8717d3b95a31e6c519cc9cb7297d76ffab71b81a8f",
+          "worker_id": "worker-7f988bdbb4-nc9q6-0"
+        },
+        {
+          "attempt_id": "2f85dd7f-564e-46d4-b3d0-324dbdb2a761",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:53.174355+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:41.148984+00:00",
+          "state": "completed",
+          "task_id": "dd511fa12e4793e7796b8bc8c1747c3ceeb6bb72c738278d494fff1e09deb056",
+          "worker_id": "worker-7f988bdbb4-gf8qx-0"
+        },
+        {
+          "attempt_id": "9ac429d3-c306-4262-bb6f-4e62f8e547fc",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:57:53.206498+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:57:41.185484+00:00",
+          "state": "completed",
+          "task_id": "ec52331f66c0406899f3211375d029b1bb1af6366ae2b8b789f96e9e52068c08",
+          "worker_id": "worker-7f988bdbb4-h88zd-0"
+        }
+      ],
+      "results": [
+        {
+          "attempt_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+          "body_fingerprint": "c45050cc956394329ab56c430174c4bad8e2303154dcacfe08c5df1af2592e60",
+          "execution_status": "completed",
+          "run_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+          "task_id": "085dfea125537b63c22200e0f2baa257655c631e91ff0c1dcd5b8cba59085093",
+          "worker_id": "worker-7f988bdbb4-nc9q6-0"
+        },
+        {
+          "attempt_id": "be20cf96-1bf0-4d89-9977-f9cfe19f34ac",
+          "body_fingerprint": "62005df13ae19a4ff6c225842e3188ca5a52498b258109ce2f239404d93171f2",
+          "execution_status": "completed",
+          "run_id": "be20cf96-1bf0-4d89-9977-f9cfe19f34ac",
+          "task_id": "33ff9ef0d385ef0c1b6b3c20f08f6bbf8ab40adc6f0c048e6477c5f36e084f87",
+          "worker_id": "worker-7f988bdbb4-gf8qx-0"
+        },
+        {
+          "attempt_id": "07520ab2-02db-4bd2-aa59-962077ee434c",
+          "body_fingerprint": "ea729a0e24733c435b45e4f897dfd3833cc4b034a61b2d93795483f385543b13",
+          "execution_status": "completed",
+          "run_id": "07520ab2-02db-4bd2-aa59-962077ee434c",
+          "task_id": "3e6d5e37709c43804c2dcf723897715fa19e6ef406ec5410e8da92a47092a3ea",
+          "worker_id": "worker-7f988bdbb4-h88zd-0"
+        },
+        {
+          "attempt_id": "0d31e5e0-8e29-4568-a654-e239f8008698",
+          "body_fingerprint": "40e88cbd7180660113f5c5f0509107c73aeb44ea3a87e439af860bc8969407ac",
+          "execution_status": "completed",
+          "run_id": "0d31e5e0-8e29-4568-a654-e239f8008698",
+          "task_id": "465ff273b97fc35f8c497c9087202b5eb69450b8ed4770244dfd345fe729e9d8",
+          "worker_id": "worker-7f988bdbb4-nc9q6-0"
+        },
+        {
+          "attempt_id": "6e251e7d-4f3c-4a38-988e-838202e9d14d",
+          "body_fingerprint": "f061bbe138bbb0b11694cceb44ed5637031d754c86359f95e4e79b419dee6b64",
+          "execution_status": "completed",
+          "run_id": "6e251e7d-4f3c-4a38-988e-838202e9d14d",
+          "task_id": "7cfd016370cbfc8d3d5ec051a861ed2b4a0a1410d8c6f755362840c639b773fa",
+          "worker_id": "worker-7f988bdbb4-gf8qx-0"
+        },
+        {
+          "attempt_id": "89e2f899-3b18-47a8-8fdc-477493c46810",
+          "body_fingerprint": "65d02863c16a3e742b1e8aefbc661f20a94fa1d1474eaf1e02717c354dbdb1f2",
+          "execution_status": "completed",
+          "run_id": "89e2f899-3b18-47a8-8fdc-477493c46810",
+          "task_id": "7d87994222a8c92fd08a2ceaa5de2749a9fea03ecb22429e0fbf6e8435a2313f",
+          "worker_id": "worker-7f988bdbb4-h88zd-0"
+        },
+        {
+          "attempt_id": "97d6ae4e-2a14-4b88-8557-213882bb8a05",
+          "body_fingerprint": "566bb50cb7a28c83830dbfedfa02d0ccf60aa612aec3cfa9ab6e43460b6e3ec6",
+          "execution_status": "completed",
+          "run_id": "97d6ae4e-2a14-4b88-8557-213882bb8a05",
+          "task_id": "bb80885a19127d270a5b9ba5368f92f773113feeb3e14af02321f281b5c28653",
+          "worker_id": "worker-7f988bdbb4-nc9q6-0"
+        },
+        {
+          "attempt_id": "87f28ea5-2c9c-45b7-be24-1645347f6ae8",
+          "body_fingerprint": "ba0760b60216b59efcba44705dd0579a95363bee7dec6bfa5f4fa3ae4867ed20",
+          "execution_status": "completed",
+          "run_id": "87f28ea5-2c9c-45b7-be24-1645347f6ae8",
+          "task_id": "cc4f7b5c6546822dfc0425cde84f19e5d0297dd345aae85648c1635cd906a738",
+          "worker_id": "worker-7f988bdbb4-gf8qx-0"
+        },
+        {
+          "attempt_id": "eb57b7c8-0b18-451f-a3f8-d5c451ce3e9d",
+          "body_fingerprint": "0840cf42990c34c5d25835897a6dec2eaa0ccd13854c5908926055f374bfe342",
+          "execution_status": "completed",
+          "run_id": "eb57b7c8-0b18-451f-a3f8-d5c451ce3e9d",
+          "task_id": "cf6e3213bcf9ff5cf34291a1b262916f48e75900d939158661204761f3e72ba7",
+          "worker_id": "worker-7f988bdbb4-h88zd-0"
+        },
+        {
+          "attempt_id": "02bfe05f-10bd-4c30-805e-4db5a74cf827",
+          "body_fingerprint": "7a42fbac4bd2e12ffd71fa497dcda2106398eee4e487fc48f761cf1512643b27",
+          "execution_status": "completed",
+          "run_id": "02bfe05f-10bd-4c30-805e-4db5a74cf827",
+          "task_id": "d5e0dd9110f1459801a24b8717d3b95a31e6c519cc9cb7297d76ffab71b81a8f",
+          "worker_id": "worker-7f988bdbb4-nc9q6-0"
+        },
+        {
+          "attempt_id": "2f85dd7f-564e-46d4-b3d0-324dbdb2a761",
+          "body_fingerprint": "17bc574620357ecb7dbbc6eeef79ef5e6623759546cbf426b053487468307ea4",
+          "execution_status": "completed",
+          "run_id": "2f85dd7f-564e-46d4-b3d0-324dbdb2a761",
+          "task_id": "dd511fa12e4793e7796b8bc8c1747c3ceeb6bb72c738278d494fff1e09deb056",
+          "worker_id": "worker-7f988bdbb4-gf8qx-0"
+        },
+        {
+          "attempt_id": "9ac429d3-c306-4262-bb6f-4e62f8e547fc",
+          "body_fingerprint": "89b3f2d9b74db4e12f07f425f89aee17dbbab31389dd0950649869e3f21a16b2",
+          "execution_status": "completed",
+          "run_id": "9ac429d3-c306-4262-bb6f-4e62f8e547fc",
+          "task_id": "ec52331f66c0406899f3211375d029b1bb1af6366ae2b8b789f96e9e52068c08",
+          "worker_id": "worker-7f988bdbb4-h88zd-0"
+        }
+      ],
+      "status": {
+        "batch_id": "kind-forced-560b768f",
+        "committed_results": 12,
+        "execution_attempts": 13,
+        "finished": true,
+        "infrastructure_failed_attempts": 1,
+        "states": {
+          "completed": 12
+        },
+        "terminal_tasks": 12,
+        "total_tasks": 12,
+        "unpublished_tasks": 0
+      },
+      "tasks": [
+        {
+          "active_attempt_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+          "generation": 2,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-nc9q6-0",
+          "state": "completed",
+          "task_id": "085dfea125537b63c22200e0f2baa257655c631e91ff0c1dcd5b8cba59085093"
+        },
+        {
+          "active_attempt_id": "be20cf96-1bf0-4d89-9977-f9cfe19f34ac",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-gf8qx-0",
+          "state": "completed",
+          "task_id": "33ff9ef0d385ef0c1b6b3c20f08f6bbf8ab40adc6f0c048e6477c5f36e084f87"
+        },
+        {
+          "active_attempt_id": "07520ab2-02db-4bd2-aa59-962077ee434c",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-h88zd-0",
+          "state": "completed",
+          "task_id": "3e6d5e37709c43804c2dcf723897715fa19e6ef406ec5410e8da92a47092a3ea"
+        },
+        {
+          "active_attempt_id": "0d31e5e0-8e29-4568-a654-e239f8008698",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-nc9q6-0",
+          "state": "completed",
+          "task_id": "465ff273b97fc35f8c497c9087202b5eb69450b8ed4770244dfd345fe729e9d8"
+        },
+        {
+          "active_attempt_id": "6e251e7d-4f3c-4a38-988e-838202e9d14d",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-gf8qx-0",
+          "state": "completed",
+          "task_id": "7cfd016370cbfc8d3d5ec051a861ed2b4a0a1410d8c6f755362840c639b773fa"
+        },
+        {
+          "active_attempt_id": "89e2f899-3b18-47a8-8fdc-477493c46810",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-h88zd-0",
+          "state": "completed",
+          "task_id": "7d87994222a8c92fd08a2ceaa5de2749a9fea03ecb22429e0fbf6e8435a2313f"
+        },
+        {
+          "active_attempt_id": "97d6ae4e-2a14-4b88-8557-213882bb8a05",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-nc9q6-0",
+          "state": "completed",
+          "task_id": "bb80885a19127d270a5b9ba5368f92f773113feeb3e14af02321f281b5c28653"
+        },
+        {
+          "active_attempt_id": "87f28ea5-2c9c-45b7-be24-1645347f6ae8",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-gf8qx-0",
+          "state": "completed",
+          "task_id": "cc4f7b5c6546822dfc0425cde84f19e5d0297dd345aae85648c1635cd906a738"
+        },
+        {
+          "active_attempt_id": "eb57b7c8-0b18-451f-a3f8-d5c451ce3e9d",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-h88zd-0",
+          "state": "completed",
+          "task_id": "cf6e3213bcf9ff5cf34291a1b262916f48e75900d939158661204761f3e72ba7"
+        },
+        {
+          "active_attempt_id": "02bfe05f-10bd-4c30-805e-4db5a74cf827",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-nc9q6-0",
+          "state": "completed",
+          "task_id": "d5e0dd9110f1459801a24b8717d3b95a31e6c519cc9cb7297d76ffab71b81a8f"
+        },
+        {
+          "active_attempt_id": "2f85dd7f-564e-46d4-b3d0-324dbdb2a761",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-gf8qx-0",
+          "state": "completed",
+          "task_id": "dd511fa12e4793e7796b8bc8c1747c3ceeb6bb72c738278d494fff1e09deb056"
+        },
+        {
+          "active_attempt_id": "9ac429d3-c306-4262-bb6f-4e62f8e547fc",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-h88zd-0",
+          "state": "completed",
+          "task_id": "ec52331f66c0406899f3211375d029b1bb1af6366ae2b8b789f96e9e52068c08"
+        }
+      ]
+    }
+  },
+  "graceful_shutdown": {
+    "confirmed_active_task": {
+      "active_attempt_id": "176af241-aa56-40c0-9cb6-d37940130382",
+      "generation": 1,
+      "lease_active": true,
+      "lease_until": "2026-12-19 13:58:39.085577+00:00",
+      "owner": "worker-7f988bdbb4-nc9q6-0",
+      "state": "running",
+      "task_id": "e15e62528f7b71785169e84983ddfa6e476fda23f39b0268f25562661ecba924"
+    },
+    "pod": "worker-7f988bdbb4-nc9q6",
+    "delete_wall_seconds": 11.943831754000001,
+    "after_drain": {
+      "attempts": [
+        {
+          "attempt_id": "176af241-aa56-40c0-9cb6-d37940130382",
+          "diagnostics": {},
+          "finished_at": "2026-12-19 13:58:21.105316+00:00",
+          "generation": 1,
+          "started_at": "2026-12-19 13:58:09.086221+00:00",
+          "state": "completed",
+          "task_id": "e15e62528f7b71785169e84983ddfa6e476fda23f39b0268f25562661ecba924",
+          "worker_id": "worker-7f988bdbb4-nc9q6-0"
+        }
+      ],
+      "results": [
+        {
+          "attempt_id": "176af241-aa56-40c0-9cb6-d37940130382",
+          "body_fingerprint": "c6f2df266627eaa091d052d085bbe9bcacc4584a899556f0db752d4b158f5706",
+          "execution_status": "completed",
+          "run_id": "176af241-aa56-40c0-9cb6-d37940130382",
+          "task_id": "e15e62528f7b71785169e84983ddfa6e476fda23f39b0268f25562661ecba924",
+          "worker_id": "worker-7f988bdbb4-nc9q6-0"
+        }
+      ],
+      "status": {
+        "batch_id": "kind-graceful-6ccc8cf0",
+        "committed_results": 1,
+        "execution_attempts": 1,
+        "finished": true,
+        "infrastructure_failed_attempts": 0,
+        "states": {
+          "completed": 1
+        },
+        "terminal_tasks": 1,
+        "total_tasks": 1,
+        "unpublished_tasks": 0
+      },
+      "tasks": [
+        {
+          "active_attempt_id": "176af241-aa56-40c0-9cb6-d37940130382",
+          "generation": 1,
+          "lease_active": null,
+          "lease_until": null,
+          "owner": "worker-7f988bdbb4-nc9q6-0",
+          "state": "completed",
+          "task_id": "e15e62528f7b71785169e84983ddfa6e476fda23f39b0268f25562661ecba924"
+        }
+      ]
+    }
+  },
+  "passed": true
+}

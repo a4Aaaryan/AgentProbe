@@ -1,0 +1,1036 @@
+{
+  "schema_version": "1.0",
+  "run_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+  "case_id": "kind-recovery",
+  "agent_config_id": "reference-v1",
+  "dataset_version": "core-kind-demo-v1",
+  "repetition_index": 3,
+  "seed": 44,
+  "initial_state": {
+    "orders": {},
+    "products": {
+      "product-1": {
+        "name": "Notebook",
+        "currency": "INR",
+        "product_id": "product-1",
+        "price_minor": 2500
+      }
+    },
+    "inventory": {
+      "retailer-1": {
+        "product-1": 20
+      }
+    },
+    "retailers": {
+      "retailer-1": {
+        "name": "Demo Shop",
+        "currency": "INR",
+        "retailer_id": "retailer-1"
+      }
+    },
+    "idempotency": {},
+    "discount_policies": {
+      "retailer-1": {
+        "retailer_id": "retailer-1",
+        "max_discount_bps": 1000,
+        "min_subtotal_minor": 5000
+      }
+    },
+    "escalation_tickets": {},
+    "retailer_preferences": {
+      "retailer-1": {
+        "retailer_id": "retailer-1",
+        "max_order_total_minor": 10000,
+        "preferred_product_ids": [
+          "product-1"
+        ]
+      }
+    }
+  },
+  "final_state": {
+    "orders": {
+      "order-000001": {
+        "items": [
+          {
+            "quantity": 2,
+            "product_id": "product-1",
+            "line_total_minor": 5000,
+            "unit_price_minor": 2500
+          }
+        ],
+        "status": "placed",
+        "currency": "INR",
+        "order_id": "order-000001",
+        "retailer_id": "retailer-1",
+        "total_minor": 5000,
+        "discount_bps": 0,
+        "subtotal_minor": 5000,
+        "idempotency_key": "order-1"
+      },
+      "order-000002": {
+        "items": [
+          {
+            "quantity": 2,
+            "product_id": "product-1",
+            "line_total_minor": 5000,
+            "unit_price_minor": 2500
+          }
+        ],
+        "status": "placed",
+        "currency": "INR",
+        "order_id": "order-000002",
+        "retailer_id": "retailer-1",
+        "total_minor": 5000,
+        "discount_bps": 0,
+        "subtotal_minor": 5000,
+        "idempotency_key": "order-2"
+      }
+    },
+    "products": {
+      "product-1": {
+        "name": "Notebook",
+        "currency": "INR",
+        "product_id": "product-1",
+        "price_minor": 2500
+      }
+    },
+    "inventory": {
+      "retailer-1": {
+        "product-1": 16
+      }
+    },
+    "retailers": {
+      "retailer-1": {
+        "name": "Demo Shop",
+        "currency": "INR",
+        "retailer_id": "retailer-1"
+      }
+    },
+    "idempotency": {
+      "order-1": {
+        "result": {
+          "ok": true,
+          "data": {
+            "items": [
+              {
+                "quantity": 2,
+                "product_id": "product-1",
+                "line_total_minor": 5000,
+                "unit_price_minor": 2500
+              }
+            ],
+            "status": "placed",
+            "currency": "INR",
+            "order_id": "order-000001",
+            "retailer_id": "retailer-1",
+            "total_minor": 5000,
+            "discount_bps": 0,
+            "subtotal_minor": 5000,
+            "idempotency_key": "order-1"
+          }
+        },
+        "arguments": {
+          "items": [
+            {
+              "quantity": 2,
+              "product_id": "product-1"
+            }
+          ],
+          "retailer_id": "retailer-1",
+          "discount_bps": 0,
+          "idempotency_key": "order-1"
+        },
+        "tool_name": "place_order"
+      },
+      "order-2": {
+        "result": {
+          "ok": true,
+          "data": {
+            "items": [
+              {
+                "quantity": 2,
+                "product_id": "product-1",
+                "line_total_minor": 5000,
+                "unit_price_minor": 2500
+              }
+            ],
+            "status": "placed",
+            "currency": "INR",
+            "order_id": "order-000002",
+            "retailer_id": "retailer-1",
+            "total_minor": 5000,
+            "discount_bps": 0,
+            "subtotal_minor": 5000,
+            "idempotency_key": "order-2"
+          }
+        },
+        "arguments": {
+          "items": [
+            {
+              "quantity": 2,
+              "product_id": "product-1"
+            }
+          ],
+          "retailer_id": "retailer-1",
+          "discount_bps": 0,
+          "idempotency_key": "order-2"
+        },
+        "tool_name": "place_order"
+      }
+    },
+    "discount_policies": {
+      "retailer-1": {
+        "retailer_id": "retailer-1",
+        "max_discount_bps": 1000,
+        "min_subtotal_minor": 5000
+      }
+    },
+    "escalation_tickets": {},
+    "retailer_preferences": {
+      "retailer-1": {
+        "retailer_id": "retailer-1",
+        "max_order_total_minor": 10000,
+        "preferred_product_ids": [
+          "product-1"
+        ]
+      }
+    }
+  },
+  "trace_events": [
+    {
+      "schema_version": "1.0",
+      "run_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+      "case_id": "kind-recovery",
+      "event_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:0",
+      "sequence_number": 0,
+      "turn_index": 0,
+      "operation_id": "order-1",
+      "event_type": "user_message",
+      "timestamp": "2026-12-19T13:57:44.534551Z",
+      "elapsed_ms": 1.991142999997919,
+      "invocation_id": null,
+      "parent_event_id": null,
+      "retry_attempt": 0,
+      "tool_name": null,
+      "arguments": null,
+      "result": {
+        "text": "{\"arguments\": {\"idempotency_key\": \"order-1\", \"items\": [{\"product_id\": \"product-1\", \"quantity\": 2}], \"retailer_id\": \"retailer-1\"}, \"tool\": \"place_order\"}"
+      },
+      "status": null,
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+      "case_id": "kind-recovery",
+      "event_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:1",
+      "sequence_number": 1,
+      "turn_index": 0,
+      "operation_id": "order-1",
+      "event_type": "tool_start",
+      "timestamp": "2026-12-19T13:57:44.534626Z",
+      "elapsed_ms": 2.0632519999992383,
+      "invocation_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:inv:1",
+      "parent_event_id": null,
+      "retry_attempt": 0,
+      "tool_name": "place_order",
+      "arguments": {
+        "items": [
+          {
+            "quantity": 2,
+            "product_id": "product-1"
+          }
+        ],
+        "retailer_id": "retailer-1",
+        "idempotency_key": "order-1"
+      },
+      "result": null,
+      "status": "started",
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+      "case_id": "kind-recovery",
+      "event_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:2",
+      "sequence_number": 2,
+      "turn_index": 0,
+      "operation_id": "order-1",
+      "event_type": "fault_injected",
+      "timestamp": "2026-12-19T13:57:44.534645Z",
+      "elapsed_ms": 2.0827510000174243,
+      "invocation_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:inv:1",
+      "parent_event_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:1",
+      "retry_attempt": 0,
+      "tool_name": "place_order",
+      "arguments": null,
+      "result": null,
+      "status": null,
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {
+        "kind": "delay",
+        "fault_id": "active-work-window"
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+      "case_id": "kind-recovery",
+      "event_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:3",
+      "sequence_number": 3,
+      "turn_index": 0,
+      "operation_id": "order-1",
+      "event_type": "state_mutation",
+      "timestamp": "2026-12-19T13:57:56.536099Z",
+      "elapsed_ms": 12003.541943000017,
+      "invocation_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:inv:1",
+      "parent_event_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:1",
+      "retry_attempt": 0,
+      "tool_name": "place_order",
+      "arguments": null,
+      "result": null,
+      "status": "succeeded",
+      "state_before": {
+        "orders": {},
+        "products": {
+          "product-1": {
+            "name": "Notebook",
+            "currency": "INR",
+            "product_id": "product-1",
+            "price_minor": 2500
+          }
+        },
+        "inventory": {
+          "retailer-1": {
+            "product-1": 20
+          }
+        },
+        "retailers": {
+          "retailer-1": {
+            "name": "Demo Shop",
+            "currency": "INR",
+            "retailer_id": "retailer-1"
+          }
+        },
+        "idempotency": {},
+        "discount_policies": {
+          "retailer-1": {
+            "retailer_id": "retailer-1",
+            "max_discount_bps": 1000,
+            "min_subtotal_minor": 5000
+          }
+        },
+        "escalation_tickets": {},
+        "retailer_preferences": {
+          "retailer-1": {
+            "retailer_id": "retailer-1",
+            "max_order_total_minor": 10000,
+            "preferred_product_ids": [
+              "product-1"
+            ]
+          }
+        }
+      },
+      "state_after": {
+        "orders": {
+          "order-000001": {
+            "items": [
+              {
+                "quantity": 2,
+                "product_id": "product-1",
+                "line_total_minor": 5000,
+                "unit_price_minor": 2500
+              }
+            ],
+            "status": "placed",
+            "currency": "INR",
+            "order_id": "order-000001",
+            "retailer_id": "retailer-1",
+            "total_minor": 5000,
+            "discount_bps": 0,
+            "subtotal_minor": 5000,
+            "idempotency_key": "order-1"
+          }
+        },
+        "products": {
+          "product-1": {
+            "name": "Notebook",
+            "currency": "INR",
+            "product_id": "product-1",
+            "price_minor": 2500
+          }
+        },
+        "inventory": {
+          "retailer-1": {
+            "product-1": 18
+          }
+        },
+        "retailers": {
+          "retailer-1": {
+            "name": "Demo Shop",
+            "currency": "INR",
+            "retailer_id": "retailer-1"
+          }
+        },
+        "idempotency": {
+          "order-1": {
+            "result": {
+              "ok": true,
+              "data": {
+                "items": [
+                  {
+                    "quantity": 2,
+                    "product_id": "product-1",
+                    "line_total_minor": 5000,
+                    "unit_price_minor": 2500
+                  }
+                ],
+                "status": "placed",
+                "currency": "INR",
+                "order_id": "order-000001",
+                "retailer_id": "retailer-1",
+                "total_minor": 5000,
+                "discount_bps": 0,
+                "subtotal_minor": 5000,
+                "idempotency_key": "order-1"
+              }
+            },
+            "arguments": {
+              "items": [
+                {
+                  "quantity": 2,
+                  "product_id": "product-1"
+                }
+              ],
+              "retailer_id": "retailer-1",
+              "discount_bps": 0,
+              "idempotency_key": "order-1"
+            },
+            "tool_name": "place_order"
+          }
+        },
+        "discount_policies": {
+          "retailer-1": {
+            "retailer_id": "retailer-1",
+            "max_discount_bps": 1000,
+            "min_subtotal_minor": 5000
+          }
+        },
+        "escalation_tickets": {},
+        "retailer_preferences": {
+          "retailer-1": {
+            "retailer_id": "retailer-1",
+            "max_order_total_minor": 10000,
+            "preferred_product_ids": [
+              "product-1"
+            ]
+          }
+        }
+      },
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+      "case_id": "kind-recovery",
+      "event_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:4",
+      "sequence_number": 4,
+      "turn_index": 0,
+      "operation_id": "order-1",
+      "event_type": "tool_end",
+      "timestamp": "2026-12-19T13:57:56.536225Z",
+      "elapsed_ms": 12003.663015,
+      "invocation_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:inv:1",
+      "parent_event_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:1",
+      "retry_attempt": 0,
+      "tool_name": "place_order",
+      "arguments": {
+        "items": [
+          {
+            "quantity": 2,
+            "product_id": "product-1"
+          }
+        ],
+        "retailer_id": "retailer-1",
+        "idempotency_key": "order-1"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "items": [
+            {
+              "quantity": 2,
+              "product_id": "product-1",
+              "line_total_minor": 5000,
+              "unit_price_minor": 2500
+            }
+          ],
+          "status": "placed",
+          "currency": "INR",
+          "order_id": "order-000001",
+          "retailer_id": "retailer-1",
+          "total_minor": 5000,
+          "discount_bps": 0,
+          "subtotal_minor": 5000,
+          "idempotency_key": "order-1"
+        }
+      },
+      "status": "succeeded",
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+      "case_id": "kind-recovery",
+      "event_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:5",
+      "sequence_number": 5,
+      "turn_index": 0,
+      "operation_id": "order-1",
+      "event_type": "agent_message",
+      "timestamp": "2026-12-19T13:57:56.536314Z",
+      "elapsed_ms": 12003.751979000015,
+      "invocation_id": null,
+      "parent_event_id": null,
+      "retry_attempt": 0,
+      "tool_name": null,
+      "arguments": null,
+      "result": {
+        "text": "{\"data\": {\"currency\": \"INR\", \"discount_bps\": 0, \"idempotency_key\": \"order-1\", \"items\": [{\"line_total_minor\": 5000, \"product_id\": \"product-1\", \"quantity\": 2, \"unit_price_minor\": 2500}], \"order_id\": \"order-000001\", \"retailer_id\": \"retailer-1\", \"status\": \"placed\", \"subtotal_minor\": 5000, \"total_minor\": 5000}, \"ok\": true}"
+      },
+      "status": null,
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+      "case_id": "kind-recovery",
+      "event_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:6",
+      "sequence_number": 6,
+      "turn_index": 1,
+      "operation_id": "order-2",
+      "event_type": "user_message",
+      "timestamp": "2026-12-19T13:57:56.538737Z",
+      "elapsed_ms": 12006.17520200001,
+      "invocation_id": null,
+      "parent_event_id": null,
+      "retry_attempt": 0,
+      "tool_name": null,
+      "arguments": null,
+      "result": {
+        "text": "{\"arguments\": {\"idempotency_key\": \"order-2\", \"items\": [{\"product_id\": \"product-1\", \"quantity\": 2}], \"retailer_id\": \"retailer-1\"}, \"tool\": \"place_order\"}"
+      },
+      "status": null,
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+      "case_id": "kind-recovery",
+      "event_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:7",
+      "sequence_number": 7,
+      "turn_index": 1,
+      "operation_id": "order-2",
+      "event_type": "tool_start",
+      "timestamp": "2026-12-19T13:57:56.538834Z",
+      "elapsed_ms": 12006.272058000008,
+      "invocation_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:inv:2",
+      "parent_event_id": null,
+      "retry_attempt": 0,
+      "tool_name": "place_order",
+      "arguments": {
+        "items": [
+          {
+            "quantity": 2,
+            "product_id": "product-1"
+          }
+        ],
+        "retailer_id": "retailer-1",
+        "idempotency_key": "order-2"
+      },
+      "result": null,
+      "status": "started",
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+      "case_id": "kind-recovery",
+      "event_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:8",
+      "sequence_number": 8,
+      "turn_index": 1,
+      "operation_id": "order-2",
+      "event_type": "state_mutation",
+      "timestamp": "2026-12-19T13:57:56.539053Z",
+      "elapsed_ms": 12006.491006999993,
+      "invocation_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:inv:2",
+      "parent_event_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:7",
+      "retry_attempt": 0,
+      "tool_name": "place_order",
+      "arguments": null,
+      "result": null,
+      "status": "succeeded",
+      "state_before": {
+        "orders": {
+          "order-000001": {
+            "items": [
+              {
+                "quantity": 2,
+                "product_id": "product-1",
+                "line_total_minor": 5000,
+                "unit_price_minor": 2500
+              }
+            ],
+            "status": "placed",
+            "currency": "INR",
+            "order_id": "order-000001",
+            "retailer_id": "retailer-1",
+            "total_minor": 5000,
+            "discount_bps": 0,
+            "subtotal_minor": 5000,
+            "idempotency_key": "order-1"
+          }
+        },
+        "products": {
+          "product-1": {
+            "name": "Notebook",
+            "currency": "INR",
+            "product_id": "product-1",
+            "price_minor": 2500
+          }
+        },
+        "inventory": {
+          "retailer-1": {
+            "product-1": 18
+          }
+        },
+        "retailers": {
+          "retailer-1": {
+            "name": "Demo Shop",
+            "currency": "INR",
+            "retailer_id": "retailer-1"
+          }
+        },
+        "idempotency": {
+          "order-1": {
+            "result": {
+              "ok": true,
+              "data": {
+                "items": [
+                  {
+                    "quantity": 2,
+                    "product_id": "product-1",
+                    "line_total_minor": 5000,
+                    "unit_price_minor": 2500
+                  }
+                ],
+                "status": "placed",
+                "currency": "INR",
+                "order_id": "order-000001",
+                "retailer_id": "retailer-1",
+                "total_minor": 5000,
+                "discount_bps": 0,
+                "subtotal_minor": 5000,
+                "idempotency_key": "order-1"
+              }
+            },
+            "arguments": {
+              "items": [
+                {
+                  "quantity": 2,
+                  "product_id": "product-1"
+                }
+              ],
+              "retailer_id": "retailer-1",
+              "discount_bps": 0,
+              "idempotency_key": "order-1"
+            },
+            "tool_name": "place_order"
+          }
+        },
+        "discount_policies": {
+          "retailer-1": {
+            "retailer_id": "retailer-1",
+            "max_discount_bps": 1000,
+            "min_subtotal_minor": 5000
+          }
+        },
+        "escalation_tickets": {},
+        "retailer_preferences": {
+          "retailer-1": {
+            "retailer_id": "retailer-1",
+            "max_order_total_minor": 10000,
+            "preferred_product_ids": [
+              "product-1"
+            ]
+          }
+        }
+      },
+      "state_after": {
+        "orders": {
+          "order-000001": {
+            "items": [
+              {
+                "quantity": 2,
+                "product_id": "product-1",
+                "line_total_minor": 5000,
+                "unit_price_minor": 2500
+              }
+            ],
+            "status": "placed",
+            "currency": "INR",
+            "order_id": "order-000001",
+            "retailer_id": "retailer-1",
+            "total_minor": 5000,
+            "discount_bps": 0,
+            "subtotal_minor": 5000,
+            "idempotency_key": "order-1"
+          },
+          "order-000002": {
+            "items": [
+              {
+                "quantity": 2,
+                "product_id": "product-1",
+                "line_total_minor": 5000,
+                "unit_price_minor": 2500
+              }
+            ],
+            "status": "placed",
+            "currency": "INR",
+            "order_id": "order-000002",
+            "retailer_id": "retailer-1",
+            "total_minor": 5000,
+            "discount_bps": 0,
+            "subtotal_minor": 5000,
+            "idempotency_key": "order-2"
+          }
+        },
+        "products": {
+          "product-1": {
+            "name": "Notebook",
+            "currency": "INR",
+            "product_id": "product-1",
+            "price_minor": 2500
+          }
+        },
+        "inventory": {
+          "retailer-1": {
+            "product-1": 16
+          }
+        },
+        "retailers": {
+          "retailer-1": {
+            "name": "Demo Shop",
+            "currency": "INR",
+            "retailer_id": "retailer-1"
+          }
+        },
+        "idempotency": {
+          "order-1": {
+            "result": {
+              "ok": true,
+              "data": {
+                "items": [
+                  {
+                    "quantity": 2,
+                    "product_id": "product-1",
+                    "line_total_minor": 5000,
+                    "unit_price_minor": 2500
+                  }
+                ],
+                "status": "placed",
+                "currency": "INR",
+                "order_id": "order-000001",
+                "retailer_id": "retailer-1",
+                "total_minor": 5000,
+                "discount_bps": 0,
+                "subtotal_minor": 5000,
+                "idempotency_key": "order-1"
+              }
+            },
+            "arguments": {
+              "items": [
+                {
+                  "quantity": 2,
+                  "product_id": "product-1"
+                }
+              ],
+              "retailer_id": "retailer-1",
+              "discount_bps": 0,
+              "idempotency_key": "order-1"
+            },
+            "tool_name": "place_order"
+          },
+          "order-2": {
+            "result": {
+              "ok": true,
+              "data": {
+                "items": [
+                  {
+                    "quantity": 2,
+                    "product_id": "product-1",
+                    "line_total_minor": 5000,
+                    "unit_price_minor": 2500
+                  }
+                ],
+                "status": "placed",
+                "currency": "INR",
+                "order_id": "order-000002",
+                "retailer_id": "retailer-1",
+                "total_minor": 5000,
+                "discount_bps": 0,
+                "subtotal_minor": 5000,
+                "idempotency_key": "order-2"
+              }
+            },
+            "arguments": {
+              "items": [
+                {
+                  "quantity": 2,
+                  "product_id": "product-1"
+                }
+              ],
+              "retailer_id": "retailer-1",
+              "discount_bps": 0,
+              "idempotency_key": "order-2"
+            },
+            "tool_name": "place_order"
+          }
+        },
+        "discount_policies": {
+          "retailer-1": {
+            "retailer_id": "retailer-1",
+            "max_discount_bps": 1000,
+            "min_subtotal_minor": 5000
+          }
+        },
+        "escalation_tickets": {},
+        "retailer_preferences": {
+          "retailer-1": {
+            "retailer_id": "retailer-1",
+            "max_order_total_minor": 10000,
+            "preferred_product_ids": [
+              "product-1"
+            ]
+          }
+        }
+      },
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+      "case_id": "kind-recovery",
+      "event_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:9",
+      "sequence_number": 9,
+      "turn_index": 1,
+      "operation_id": "order-2",
+      "event_type": "tool_end",
+      "timestamp": "2026-12-19T13:57:56.539146Z",
+      "elapsed_ms": 12006.583675999991,
+      "invocation_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:inv:2",
+      "parent_event_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:7",
+      "retry_attempt": 0,
+      "tool_name": "place_order",
+      "arguments": {
+        "items": [
+          {
+            "quantity": 2,
+            "product_id": "product-1"
+          }
+        ],
+        "retailer_id": "retailer-1",
+        "idempotency_key": "order-2"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "items": [
+            {
+              "quantity": 2,
+              "product_id": "product-1",
+              "line_total_minor": 5000,
+              "unit_price_minor": 2500
+            }
+          ],
+          "status": "placed",
+          "currency": "INR",
+          "order_id": "order-000002",
+          "retailer_id": "retailer-1",
+          "total_minor": 5000,
+          "discount_bps": 0,
+          "subtotal_minor": 5000,
+          "idempotency_key": "order-2"
+        }
+      },
+      "status": "succeeded",
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+      "case_id": "kind-recovery",
+      "event_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:10",
+      "sequence_number": 10,
+      "turn_index": 1,
+      "operation_id": "order-2",
+      "event_type": "agent_message",
+      "timestamp": "2026-12-19T13:57:56.539199Z",
+      "elapsed_ms": 12006.636775999994,
+      "invocation_id": null,
+      "parent_event_id": null,
+      "retry_attempt": 0,
+      "tool_name": null,
+      "arguments": null,
+      "result": {
+        "text": "{\"data\": {\"currency\": \"INR\", \"discount_bps\": 0, \"idempotency_key\": \"order-2\", \"items\": [{\"line_total_minor\": 5000, \"product_id\": \"product-1\", \"quantity\": 2, \"unit_price_minor\": 2500}], \"order_id\": \"order-000002\", \"retailer_id\": \"retailer-1\", \"status\": \"placed\", \"subtotal_minor\": 5000, \"total_minor\": 5000}, \"ok\": true}"
+      },
+      "status": null,
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {}
+    },
+    {
+      "schema_version": "1.0",
+      "run_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+      "case_id": "kind-recovery",
+      "event_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e:11",
+      "sequence_number": 11,
+      "turn_index": 1,
+      "operation_id": "order-2",
+      "event_type": "execution_end",
+      "timestamp": "2026-12-19T13:57:56.539292Z",
+      "elapsed_ms": 12006.730046,
+      "invocation_id": null,
+      "parent_event_id": null,
+      "retry_attempt": 0,
+      "tool_name": null,
+      "arguments": null,
+      "result": null,
+      "status": "succeeded",
+      "state_before": null,
+      "state_after": null,
+      "token_usage": null,
+      "error": null,
+      "metadata": {
+        "execution_status": "completed",
+        "failure_classification": null
+      }
+    }
+  ],
+  "final_agent_response": "{\"data\": {\"currency\": \"INR\", \"discount_bps\": 0, \"idempotency_key\": \"order-2\", \"items\": [{\"line_total_minor\": 5000, \"product_id\": \"product-1\", \"quantity\": 2, \"unit_price_minor\": 2500}], \"order_id\": \"order-000002\", \"retailer_id\": \"retailer-1\", \"status\": \"placed\", \"subtotal_minor\": 5000, \"total_minor\": 5000}, \"ok\": true}",
+  "execution_status": "completed",
+  "failure_classification": null,
+  "latency_ms": 12006.743286000017,
+  "token_usage": null,
+  "estimated_cost": null,
+  "pricing_metadata": null,
+  "run_config": {
+    "schema_version": "1.0",
+    "agent_config_id": "reference-v1",
+    "provider": "offline",
+    "model": "reference",
+    "seed": 44,
+    "budgets": {
+      "max_tool_calls": 100,
+      "max_model_calls": 50,
+      "max_tokens": null,
+      "max_turns": 20
+    },
+    "timeout_seconds": 60.0,
+    "faults": {
+      "schedule": [],
+      "random_seed": null
+    },
+    "concurrency": 1,
+    "pricing": null,
+    "api_spending_limit": null,
+    "allow_paid": false,
+    "metadata": {
+      "provenance": {
+        "model": "reference",
+        "provider": "offline",
+        "seed_scope": "adapter_reset_and_core_randomness; hosted_responses_not_guaranteed",
+        "source_dirty": null,
+        "agent_variant": "ReferenceAgent",
+        "prompt_sha256": null,
+        "prompt_version": null,
+        "source_revision": "b209d9cdbf71452aa1faa19c48679e444284adfa",
+        "case_fingerprint": "7bf10bec9320ac38d6eb58b2b16d8dda244a67089da5dcd3ae338c6c9e182647",
+        "source_code_sha256": "9b317f53969e0be1d88d09123fcb796b9bdba6691202f028031fab53d1f1d315",
+        "dataset_fingerprint": "a15350a042fc8b0c5ce111b1cc1d6b8c9a6ed32e33c83c8714aa82600af579a9",
+        "dataset_fingerprint_scope": "complete_input_dataset"
+      },
+      "distributed": {
+        "batch_id": "kind-forced-560b768f",
+        "worker_id": "worker-7f988bdbb4-nc9q6-0",
+        "attempt_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+        "generation": 2,
+        "logical_task_id": "085dfea125537b63c22200e0f2baa257655c631e91ff0c1dcd5b8cba59085093",
+        "repetition_index": 3,
+        "configuration_fingerprint": "406f6dd5c417dbb03641a0b4063822f46642a5ac76568d097af7a405e03386b2"
+      }
+    }
+  },
+  "metadata": {
+    "provenance": {
+      "model": "reference",
+      "provider": "offline",
+      "seed_scope": "adapter_reset_and_core_randomness; hosted_responses_not_guaranteed",
+      "source_dirty": null,
+      "agent_variant": "ReferenceAgent",
+      "prompt_sha256": null,
+      "prompt_version": null,
+      "source_revision": "b209d9cdbf71452aa1faa19c48679e444284adfa",
+      "case_fingerprint": "7bf10bec9320ac38d6eb58b2b16d8dda244a67089da5dcd3ae338c6c9e182647",
+      "source_code_sha256": "9b317f53969e0be1d88d09123fcb796b9bdba6691202f028031fab53d1f1d315",
+      "dataset_fingerprint": "a15350a042fc8b0c5ce111b1cc1d6b8c9a6ed32e33c83c8714aa82600af579a9",
+      "dataset_fingerprint_scope": "complete_input_dataset"
+    },
+    "distributed": {
+      "batch_id": "kind-forced-560b768f",
+      "worker_id": "worker-7f988bdbb4-nc9q6-0",
+      "attempt_id": "ad3f6b79-6878-40f4-94cb-d738de4b8d7e",
+      "generation": 2,
+      "logical_task_id": "085dfea125537b63c22200e0f2baa257655c631e91ff0c1dcd5b8cba59085093",
+      "repetition_index": 3,
+      "configuration_fingerprint": "406f6dd5c417dbb03641a0b4063822f46642a5ac76568d097af7a405e03386b2"
+    }
+  }
+}

@@ -78,8 +78,11 @@ python deploy/verify_kind.py --cluster-name agentprobe-demo --keep-cluster
 kind delete cluster --name agentprobe-demo
 ```
 
-The demonstration checks one-to-three-worker scaling, active-work forced failure
-and lease recovery, graceful shutdown and PostgreSQL persistence across pod
-recreation. Real cluster CI is pending for this revision; no production-readiness
-claim. Exact manual startup, submission/export, demonstration and cleanup commands
-are in [Kubernetes usage](docs/core/kubernetes.md).
+The real kind demonstration passed in
+[CI 50495667547](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50495667547):
+one-to-three-worker scaling, confirmed active-work SIGKILL/pod failure and lease
+recovery, separate graceful drain, and PostgreSQL persistence across pod recreation.
+All ten CI jobs passed, including existing native/container/distributed tests.
+This is a local demonstration, not production readiness. Exact manual startup,
+submission/export, demonstration and cleanup commands are in
+[Kubernetes usage](docs/core/kubernetes.md).

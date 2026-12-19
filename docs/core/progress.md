@@ -196,3 +196,20 @@
   persistent results across database pod recreation, container restart and
   separate active-work graceful drain. CI results remain pending, not inferred
   from YAML parsing. Local native checks: 75 passed / 20 skipped; Ruff passed.
+- Stage 8 implementation b209d9cdbf71452aa1faa19c48679e444284adfa passed all
+  ten jobs in CI 50495667547. Existing Docker checks: 76 standard container tests
+  and 26 distributed tests, plus authenticated persistence and worker acceptance.
+  Real kind v0.33.0 / Kubernetes v1.37.0 deployment passed all assertions:
+  six initial one-worker results; actual exit-137 container restart in the same
+  pod; scaling to three active owners; forced active-work SIGKILL/pod removal and
+  generation-2 recovery (12 results / 13 attempts, three contributors); same-PVC
+  database pod recreation with byte-identical validated export; normal active-work
+  deletion draining its original attempt without retry in 11.94 seconds. Cluster
+  deleted after evidence capture.
+- Artifact 17312559167 ZIP digest matched
+  f49ffe07f6c337196b78fbb6748adc20aa99f6cb91e35c0b8d13efca1d4e7ca4.
+  Locally validated all twelve frozen RunRecords, owner/restart/abandonment data,
+  generation fencing, unique IDs, body fingerprints, persistence and drain.
+  Committed raw kind evidence and a real recovered record; README, manual
+  startup/demo/cleanup documentation and handoff updated. Stopped after Stage 8;
+  minimal evaluation algorithms remain the next milestone. No production claim.

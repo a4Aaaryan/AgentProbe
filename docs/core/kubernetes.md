@@ -2,17 +2,50 @@
 
 Stage 8 reuses the existing distributed image, CLI, Redis Streams and PostgreSQL
 recovery implementation. No additional scheduler, API server, pooling, monitoring
-stack, autoscaler or paid provider is introduced. Real kind acceptance for this
-revision is pending CI; manifest parsing alone does not demonstrate Kubernetes
-execution. Local Docker/kind/kubectl are unavailable on the development machine.
+stack, autoscaler or paid provider is introduced. Real kind acceptance passed in
+[CI 50495667547](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50495667547)
+at `b209d9cdbf71452aa1faa19c48679e444284adfa`, on Ubuntu GitHub Actions with
+kind v0.33.0 and Kubernetes v1.37.0. All ten jobs passed, including the existing
+native, Docker and distributed suites. Local Docker/kind/kubectl remain unavailable
+on the development machine; no local Windows cluster result is claimed.
+
+## Verified results
+
+| Check | Actual result |
+| --- | --- |
+| Initial one-worker batch | 6 committed logical results, 6 attempts |
+| Container restart | SIGKILL exit 137; same pod UID, restart count 0 to 1, Ready |
+| Scale 1 to 3 | Three pods and three simultaneously active PostgreSQL lease owners |
+| Forced active-work failure | Actual SIGKILL exit 137, forced pod deletion, old attempt abandoned, generation 2 committed |
+| Recovered batch | 12 unique completed logical results, 13 attempts; three workers committed results |
+| PostgreSQL recreation | Different pod UID, same PVC UID, byte-identical validated JSONL |
+| Graceful active-work deletion | Original attempt committed; 1 result/attempt, no recovery; deletion took 11.94 seconds |
+| Existing checks rerun | 75 native tests passed (20 skips on Windows); 76 container tests and 26 distributed tests passed |
+
+Across the three cluster batches, nineteen logical tasks committed in twenty
+attempts, including one deliberately abandoned attempt. Forced failure and
+graceful drain are separate verified scenarios. The twelve exported recovered-batch
+RunRecords were parsed against frozen v1 contracts locally; all logical/run IDs,
+worker participation, unchanged result-body fingerprints and the recovered
+generation were independently checked.
+
+[Committed raw cluster evidence](kind-evidence.json) and an
+[actual recovered RunRecord](examples/kubernetes-recovered-run.json) are available
+for review. Its run/attempt ID is `ad3f6b79-6878-40f4-94cb-d738de4b8d7e`.
+The complete
+[artifact 17312559167](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50495667547/artifacts/17312559167)
+also contains all twelve exported RunRecords. Downloaded ZIP SHA-256 matched
+`f49ffe07f6c337196b78fbb6748adc20aa99f6cb91e35c0b8d13efca1d4e7ca4`.
+Only synthetic evidence is committed; passwords and kubeconfigs remain ignored.
 
 ## Prerequisites and automatic demonstration
 
 Install Python 3.11+, Docker with Linux containers, kind **v0.33.0** and kubectl
 **v1.37.0**. The committed one-node cluster configuration pins the official
 Kubernetes v1.37.0 node image by digest. Initial image pulls require network access.
-A four-vCPU/16-GB host is sufficient for the intended small demonstration;
-actual CI resources and results will be recorded after verification.
+The demonstration ran on the Ubuntu Actions runner with one local kind node;
+the requested per-container resources are recorded below. It targets a small
+four-vCPU/16-GB development host, not a production cluster or availability test.
 
 From the repository root, on Windows PowerShell or Linux:
 

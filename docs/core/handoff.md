@@ -2,20 +2,23 @@
 
 Updated: 19 December 2026. Branch: `core`. Continue sequentially from this branch;
 do not merge into main. Current authorized batch: Stage 8 only, then stop.
-Stages 7B/7C passed independent review at fc60f3d. Minimal kind deployment and
-actual cluster acceptance are in progress; no new architecture or tuning.
+Stages 7B/7C passed independent review at fc60f3d. Stage 8 is complete and verified
+on an actual kind cluster in CI. Work is stopped; minimal evaluation algorithms
+are the next milestone. No new architecture or performance tuning was introduced.
 Inherit the latest tested implementation.
 
 ## Exact checkpoints and stage status
 
-Latest implementation commit, verified natively and by all nine CI jobs:
+Latest implementation commit, verified natively and by all ten CI jobs:
 
-`42001773d666b6ed998487aaed85f19123e3d520` (Stage 7C measured implementation)
+`b209d9cdbf71452aa1faa19c48679e444284adfa` (Stage 8)
 
+Stage 7C measured implementation: `42001773d666b6ed998487aaed85f19123e3d520`.
 Stage 7B independently verified checkpoint: `50c0afb96cfd71537dec589cdf1bcae3ad16061a`.
 Initial Stage 7C harness: `9d879776226dcb8670f0c687c025cd4ca87bc4af`.
-The latest checkpoint corrects a report extraction query and passed all nine
-CI jobs, including repeated measurements. Final documentation/evidence follows.
+The final Stage 7B/7C handoff `fc60f3d8107a520dcf942bcbe6495f64d8977c6f`
+passed independent review. Stage 8 passed existing checks plus the actual kind
+job. Final documentation/evidence follows its tested implementation checkpoint.
 
 Final Stage 6.1 correction checkpoint:
 
@@ -46,7 +49,7 @@ out revision. [work-summary.md](work-summary.md) describes Stages 0–4 in detai
 | 7A: distributed queue/storage | Completed; real services and two independent worker containers verified |
 | 7B: recovery/correctness | Completed; native and all nine real-service CI jobs passed |
 | 7C: measured scalability | Completed; eighteen repeated samples, measured evidence committed |
-| 8: Kubernetes | Minimal kind manifests/test implemented; actual cluster CI pending |
+| 8: Kubernetes | Completed; actual kind scaling, forced recovery, restart, drain and persistence verified |
 
 No evaluation algorithms, golden dataset, analytics implementation or dashboard
 were added. No Marico repository was accessed or modified.
@@ -64,6 +67,7 @@ were added. No Marico repository was accessed or modified.
 | `agentprobe/storage/` | Standalone SQLite RunStore and portable JSONL export |
 | `agentprobe/provenance.py` | Dataset/configuration/code identity and source revision metadata |
 | `agentprobe/distributed/` | Optional task identities, Redis references, PostgreSQL outbox/results, offline worker and on-demand export |
+| `deploy/` | Minimal kind configuration, Kubernetes manifests and actual cluster acceptance/evidence scripts |
 | `agentprobe/cli.py`, `agentprobe/__main__.py` | Execution/validation commands and cooperative signal handling |
 | `examples/retail_agent/` | Small smoke cases and lost-response configuration; not evaluation data |
 | `tests/core/` | Offline core unit/integration/schema/CLI/shutdown/storage tests |
@@ -163,6 +167,24 @@ it does not grade task success.
   counts, final state checks and median/speedup calculations were independently
   verified. Complete observations, cases and diagnostics are committed under
   [benchmarks/](benchmarks/observations.json).
+- [Stage 8 CI 50495667547](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50495667547)
+  passed all ten jobs. Existing checks remained 75 native tests on Windows
+  (20 service/POSIX skips), 76 standard container tests and 26 distributed tests.
+  A real kind v0.33.0/Kubernetes v1.37.0 cluster deployed the full existing system,
+  completed six single-worker executions, restarted a SIGKILLed container in its
+  existing pod and scaled to three workers with three confirmed active owners.
+  A deliberately killed active worker exited 137, its pod was forcibly removed,
+  and lease recovery committed twelve unique results in thirteen attempts.
+  Three workers contributed results. PostgreSQL pod recreation preserved its PVC
+  and byte-identical exports. A separate normal pod deletion drained the original
+  active attempt in 11.94 seconds with no retry. The fresh cluster was deleted.
+- Artifact 17312559167 (`kind-execution-evidence`) matched published ZIP SHA-256
+  `f49ffe07f6c337196b78fbb6748adc20aa99f6cb91e35c0b8d13efca1d4e7ca4`.
+  All twelve exported records validated locally against frozen contracts; active
+  ownership, failure/restart, generation-2 recovery, unique results, fingerprints,
+  persistent bodies and graceful drain were independently checked. Raw evidence
+  is [kind-evidence.json](kind-evidence.json); an actual recovered record is
+  [examples/kubernetes-recovered-run.json](examples/kubernetes-recovered-run.json).
 
 Actual engine-generated artifact:
 [examples/executed-run.json](examples/executed-run.json), run ID
@@ -242,15 +264,28 @@ retail execution (1.000/0.966/0.834x), and 2.078/3.719/3.848 for separately
 labelled simulated I/O (1.000/1.790/1.852x). No CPU scaling benefit was observed.
 Connection/commit latency rose with replicas; resource/service causality has not
 been isolated, and no pool was introduced. Do not extrapolate to live LLM work.
-Stage 8 is not authorized. Work is paused after 7C for independent verification.
+Stages 7B/7C passed independent review. Stage 8 is now complete; work is stopped.
 
 Paid distributed execution must remain disabled until a reliable, tested global
 budget/rate coordinator exists. Preserve the single-process LocalGovernor and
 standalone live adapter. Local budget reservations are not distributed controls.
 
-No Kubernetes manifests or cluster deployment have been implemented or tested.
-No paid cloud deployment is required. Stage 8 follows reliable distributed
-execution and targets a local kind/Minikube cluster suitable for a 16 GB laptop.
+Stage 8 adds a one-node local kind deployment with the existing distributed
+image/CLI, configurable worker replicas, single-instance Redis/PostgreSQL
+Deployments/PVCs, ConfigMaps, Secret-file references, authenticated probes,
+requests/limits and graceful shutdown. An optional worker-id flag maps pod names
+to lease owners; generated UUID defaults outside Kubernetes and fencing remain
+unchanged. No new scheduler, service layer, pool or performance optimization.
+
+Run `python deploy/verify_kind.py` with Docker, kind v0.33.0 and kubectl v1.37.0.
+It creates a fresh private-context cluster, demonstrates actual scaling/failure/
+persistence/drain, saves synthetic evidence and deletes its own cluster.
+`--cluster-name agentprobe-demo --keep-cluster` retains it for exploration;
+cleanup is `kind delete cluster --name agentprobe-demo`. Exact startup,
+submission/export and manual commands are in [kubernetes.md](kubernetes.md).
+The README includes architecture, verified recovery, benchmark results and demo.
+The cluster is a local demonstration, not production readiness or a hardened
+sandbox. No paid cloud deployment is required or performed.
 
 ## Known bugs, limits and unverified work
 
@@ -277,7 +312,9 @@ execution and targets a local kind/Minikube cluster suitable for a 16 GB laptop.
   byte-based reservation is not a universal tokenization/billing guarantee.
 - Container builds, native behavior, authenticated service persistence and real
   distributed normal-path execution passed Ubuntu CI. Local Windows Docker
-  Desktop and cluster deployment remain unverified. Stage 7B recovery tests passed
+  Desktop remains unverified; actual local-kind deployment passed on Ubuntu CI.
+  Node failure, partitions, disk loss and multi-node failover were not tested.
+  PVCs survive pod recreation but not deleting the kind cluster. Stage 7B recovery tests passed
   remotely; Stage 7C measurements apply only to the recorded offline fixtures and
   fixed shared resources. Simulated waiting speedup is not computational scaling.
 - No connection pool is implemented. Prolonged dependency failure exits after
@@ -312,23 +349,23 @@ task correctness, and null usage/cost must remain unknown.
 ## Recommended next steps
 
 1. Check out the latest core commit and rerun native tests/CLI smoke commands.
-2. Inspect the latest Docker CI result and run `python docker/verify.py` locally.
-   Resolve any actual container failures before moving to distributed execution.
-3. Independently review Stage 7B/7C and the committed measured evidence. Work is paused.
-   Keep paid distributed execution disabled. Do not start Kubernetes, Prometheus,
-   Grafana or Helm in this batch.
-4. The evaluation engine, dataset and scientific benchmarks are the next major
-   development priority. The next account inherits the latest tested core and
-   consumes frozen RunRecords; infrastructure fixtures are not a golden dataset.
-5. Kubernetes requires later explicit authorization and actual local scaling/pod
-   recovery verification. Before external-agent/Marico integration add configurable
-   trace redaction and synthetic-data privacy checks.
+2. Inspect the latest ten-job CI result. With the required local tools, optionally
+   reproduce `python deploy/verify_kind.py` and the documented CLI demonstration.
+3. Review/reproduce the actual kind demonstration and committed evidence if needed.
+   Infrastructure work is stopped. Keep paid distributed execution disabled.
+4. The next milestone is minimal evaluation algorithms consuming frozen RunRecords.
+   Inherit the latest tested core; infrastructure fixtures are not a golden dataset.
+   Do not add architectural complexity or performance tuning to this completed batch.
+5. Before external-agent/Marico integration add configurable trace redaction and
+   synthetic-data privacy checks. No such integration was done here.
 
 ## Verification update
 
 Stage 7B at `50c0afb96cfd71537dec589cdf1bcae3ad16061a` and Stage 7C at
 `42001773d666b6ed998487aaed85f19123e3d520` passed their full nine-job workflows.
-Only final documentation and measured evidence follow the latest implementation
+Stage 8 at `b209d9cdbf71452aa1faa19c48679e444284adfa` passed all ten jobs,
+including actual kind acceptance, and its downloaded evidence was independently
+checked. Only final documentation and evidence follow that implementation
 checkpoint; execution code is unchanged. All deliverables are committed/pushed
-at handoff. No branch merge, paid run, evaluation implementation or Kubernetes
-deployment has been performed. Paused for independent verification.
+at handoff. No branch merge, paid run or evaluation implementation was performed.
+Work is stopped after Stage 8, awaiting the next user instruction.
