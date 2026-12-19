@@ -29,9 +29,10 @@ def main():
     environment["AGENTPROBE_SOURCE_REVISION"] = revision
     for name in ("postgres", "redis"):
         path = ROOT / "runs" / project / "secrets" / f"{name}_password"
-        path.parent.mkdir(parents=True, exist_ok=True)
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as output:
             output.write(secrets.token_urlsafe(32) + "\n")
+        path.chmod(0o444)
         environment[f"AGENTPROBE_{name.upper()}_PASSWORD_FILE"] = str(path)
 
     def run(arguments, capture=False):
@@ -93,6 +94,12 @@ def main():
         return 0
     except (OSError, subprocess.CalledProcessError, ValueError, RuntimeError) as exc:
         print(f"Docker verification failed: {exc}", file=sys.stderr)
+        logs = subprocess.run(compose + ["--profile", "supporting", "logs", "--no-color", "--tail", "60", "redis", "postgres"],
+                              cwd=ROOT, env=environment, capture_output=True, text=True, check=False)
+        diagnostics = logs.stdout + logs.stderr
+        for name in ("POSTGRES", "REDIS"):
+            diagnostics = diagnostics.replace(Path(environment[f"AGENTPROBE_{name}_PASSWORD_FILE"]).read_text().strip(), "[REDACTED]")
+        print(diagnostics, file=sys.stderr)
         return 1
     finally:
         # No --volumes: retain results for inspection, including after failure.
