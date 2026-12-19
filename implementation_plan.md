@@ -6,7 +6,7 @@ The Final Infrastructure Sprint brief supersedes older conflicting requirements.
 Complete two or three stages per user-authorized batch, then stop for review.
 Current batch: Stage 7B and Stage 7C only. Stop before Kubernetes for verification.
 The Post-Stage 7A Verification brief is the latest authority.
-Status: Stages 6.1 and 7A approved; Stage 7B in progress.
+Status: Stage 7B verified in CI 50486297411; Stage 7C in progress.
 
 ## Collaboration and invariants
 

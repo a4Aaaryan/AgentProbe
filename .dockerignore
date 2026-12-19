@@ -16,6 +16,8 @@
 !docker/
 !docker/Dockerfile
 !docker/requirements-*.txt
+!docker/benchmarks/
+!docker/benchmarks/**
 **/__pycache__/
 **/*.pyc
 **/.env*

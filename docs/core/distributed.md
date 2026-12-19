@@ -1,8 +1,10 @@
 # Distributed queue, storage and recovery
 
 The Stage 7A architecture is preserved. Stage 7B adds leases, recovery, bounded
-infrastructure retries and transactional schema migration. Native acceptance has
-passed; real-service verification for this revision is pending CI. No scalability
+infrastructure retries and transactional schema migration. Native and all nine
+CI jobs passed at `50c0afb96cfd71537dec589cdf1bcae3ad16061a` in
+[CI 50486297411](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50486297411).
+No scalability
 benchmark or Kubernetes deployment is claimed here. No paid distributed execution.
 
 ## Identity and storage

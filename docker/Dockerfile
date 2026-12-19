@@ -59,4 +59,8 @@ USER 10001:10001
 CMD ["-q", "-p", "no:cacheprovider", "tests/core/distributed"]
 
 # The default build target stays the small native/offline image.
+FROM distributed AS benchmark
+COPY docker/benchmarks/ /app/benchmarks/
+ENTRYPOINT ["/opt/venv/bin/python", "/app/benchmarks/run.py"]
+
 FROM runtime AS final

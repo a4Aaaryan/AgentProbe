@@ -5,6 +5,11 @@ on:
     branches: [core]
   pull_request:
   workflow_dispatch:
+    inputs:
+      run_benchmarks:
+        description: Run repeated offline Stage 7C experiments
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -51,6 +56,16 @@ jobs:
         run: python docker/verify.py
       - name: Real distributed queue, PostgreSQL and independent workers
         run: python docker/verify_distributed.py
+      - name: Measured offline scalability experiments
+        if: contains(github.event.head_commit.message, '[benchmark]') || inputs.run_benchmarks == true
+        run: python docker/benchmark_distributed.py
+      - name: Save measured scalability evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: distributed-scalability-evidence
+          if-no-files-found: ignore
+          path: runs/agentprobe-bench-*/results/*.json
       - name: Save actual distributed records and counts
         if: always()
         uses: actions/upload-artifact@v4
