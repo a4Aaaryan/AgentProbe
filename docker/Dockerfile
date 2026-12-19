@@ -11,8 +11,9 @@ COPY agentprobe/ ./agentprobe/
 RUN python -m pip wheel --no-deps --no-build-isolation --wheel-dir /wheels .
 
 FROM ${PYTHON_IMAGE} AS runtime
+ARG SOURCE_REVISION=unknown
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    PATH=/opt/venv/bin:$PATH AGENTPROBE_OUTPUT_DIR=/results
+    PATH=/opt/venv/bin:$PATH AGENTPROBE_OUTPUT_DIR=/results AGENTPROBE_SOURCE_REVISION=${SOURCE_REVISION}
 RUN groupadd --gid 10001 agentprobe \
     && useradd --uid 10001 --gid 10001 --create-home --no-log-init agentprobe \
     && python -m venv /opt/venv \

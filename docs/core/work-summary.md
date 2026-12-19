@@ -6,7 +6,8 @@ Updated: 19 December 2026.
 
 Stages 0–6 have been implemented, committed and pushed to `core`. The revised
 two-stage batch completed Stage 5 (execution CLI, CI and verification) and Stage 6
-(Docker/Compose). Work is paused before Stage 7, as requested.
+(Docker/Compose). Current batch: Stage 6.1 corrections followed by Stage 7A;
+stop before Stage 7B. Development is sequential from the latest tested core.
 
 The latest tested implementation commit is:
 
@@ -16,7 +17,7 @@ A documentation-only checkpoint follows this implementation commit. See
 [handoff.md](handoff.md) for exact commands, environment requirements, verification
 evidence and next-account instructions.
 
-The shared Stage 0 base for Agent B is:
+Historical contract checkpoint (not the next account's development base):
 
 `25a734deb3a9e2987fd01a99628d21739b758ff1`
 
@@ -242,8 +243,8 @@ benchmarks have been completed. No scaling measurements are claimed.
 - The SQLite simulator prioritizes atomic snapshots over large-catalog query
   performance. The current test suite is offline and has been run locally on
   Python 3.12; the Stage 5 CI matrix also passed on Python 3.11–3.14 on Linux/Windows.
-- Agent B can branch from the Stage 0 SHA above, import `agentprobe.contracts`
-  independently, and implement `grade_run(case, run)` against persisted
+- The next account inherits the latest tested core implementation, imports
+  `agentprobe.contracts` independently, and implements `grade_run(case, run)` against persisted
   RunRecords. Grader, dataset, analytics and dashboard work remains B's scope.
 
 One early CLI smoke attempt hit an unclassified persistence error. Later native
@@ -251,4 +252,4 @@ batches, fresh-install checks and CI passed; export/recovery protections and
 tests were added, but the original cause was not established. See the handoff
 for this and other remaining limitations.
 
-This batch is paused after Stage 6; Stage 7 requires the next user instruction.
+Current batch: Stage 6.1 and Stage 7A. Stop before Stage 7B for user review.

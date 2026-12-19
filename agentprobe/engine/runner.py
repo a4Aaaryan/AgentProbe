@@ -13,8 +13,9 @@ from agentprobe.contracts import ErrorInfo, RunConfig, RunRecord, TokenUsage
 from agentprobe.environments import RetailEnvironment
 from agentprobe.environments.retail import canonical
 from agentprobe.tracing import Recorder
+from agentprobe.provenance import execution_metadata
 
-from .errors import BudgetExceeded, InfrastructureError, ProviderError
+from .errors import BudgetExceeded, InfrastructureError, ProviderError, RateLimited
 
 
 def tighter(a, b):
@@ -61,6 +62,12 @@ class Runtime:
             self.usages.append(None)
             self.recorder.emit("model_end", status="cancelled", parent_event_id=start.event_id)
             raise
+        except RateLimited as exc:
+            self.failure = exc
+            self.recorder.emit("model_end", status="failed", parent_event_id=start.event_id,
+                               error=ErrorInfo(code="rate_limited", message=exc.code, retryable=True),
+                               metadata={"retry_after_seconds": exc.retry_after_seconds})
+            raise
         except Exception as exc:
             self.usages.append(None)
             self.recorder.emit("model_end", status="failed", parent_event_id=start.event_id,
@@ -83,6 +90,9 @@ async def run_case(case, adapter: AgentAdapter, config: RunConfig) -> RunRecord:
 
 
 async def _run_case(case, adapter, config, *, clock=None):
+    config = config.model_copy(deep=True)
+    provenance = execution_metadata(case, adapter, config)
+    config.metadata["provenance"] = provenance
     run_id = uuid.uuid4().hex
     recorder = Recorder(run_id, case.case_id, clock)
     budgets = {k: tighter(getattr(case.budgets, k), getattr(config.budgets, k))
@@ -198,6 +208,8 @@ async def _run_case(case, adapter, config, *, clock=None):
             status, failure = "agent_error", "adapter_failed"
     except BudgetExceeded as exc:
         status, failure = "budget_exhausted", str(exc)
+    except RateLimited:
+        status, failure = "provider_error", "rate_limited"
     except ProviderError:
         status, failure = "provider_error", "provider_request_failed"
     except InfrastructureError:
@@ -230,7 +242,7 @@ async def _run_case(case, adapter, config, *, clock=None):
                      final_agent_response=final_response, execution_status=status,
                      failure_classification=failure, latency_ms=recorder.elapsed(),
                      token_usage=usage, estimated_cost=cost, pricing_metadata=config.pricing,
-                     run_config=config.model_copy(deep=True))
+                     run_config=config.model_copy(deep=True), metadata={"provenance": provenance})
 
 
 async def run_batch(cases, adapter_factory: Callable[[], AgentAdapter], config, repeats=1,

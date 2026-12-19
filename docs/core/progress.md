@@ -89,3 +89,16 @@
   records and confirmed twelve unique completed records after container recreation.
   All eight native matrix jobs also passed. Supporting Redis/PostgreSQL startup
   was not exercised. Stages 7 and 8 remain unstarted.
+
+## Stage 6.1
+
+- Configurable RPM/TPM and bounded lock-free rate waiting. Request-specific
+  reservations reconcile actual tokens. Rate pressure/429 is separate from spend.
+- Metadata records effective variant/prompt hash/version, safe provider config,
+  token/rate bounds, dataset/case fingerprint and source identity. Safeguarded
+  is prompt-only; recording a seed does not reproduce hosted responses.
+- Service acceptance adds real startup/health, authentication, rejected
+  unauthenticated access and persistent values after container recreation.
+- Sequential handoff inherits latest tested core, not the historical Stage 0.
+- Before commit: 67 native tests passed, 1 skipped; Ruff passed. Container and
+  supporting-service results are recorded after CI completes.

@@ -4,7 +4,8 @@ Owner: Account A. Working branch: `core`. The next account will continue
 sequentially from the latest tested commit; parallel development has ended.
 The Final Infrastructure Sprint brief supersedes older conflicting requirements.
 Complete two or three stages per user-authorized batch, then stop for review.
-Current batch: Stages 5 and 6 only. Do not begin Stage 7 in this batch.
+Current batch: Stage 6.1 and Stage 7A only. Stop before Stage 7B for user review.
+The Post-Stage 6 Verification and Corrections brief is the latest authority.
 
 ## Collaboration and invariants
 
@@ -14,8 +15,9 @@ Current batch: Stages 5 and 6 only. Do not begin Stage 7 in this batch.
   README, .env.example, docker/ and deploy/ and their associated core tests.
 - Do not edit graders, metrics, regression, datasets, experiments, dashboard,
   tests/eval, docs/eval or eval CI. Do not create a placeholder dashboard service.
-- Commit and push each completed stage independently. Report Stage 0's exact SHA
-  immediately: it is B's common base. Do not merge into main.
+- Commit and push each completed milestone independently. The next account
+  inherits the latest tested implementation; Stage 0 is historical contract
+  provenance only. Do not merge into main.
 - Freeze contracts after Stage 0. Record proposed changes in
   docs/core/contract-change-requests.md and notify the user before changing them.
 - Keep evaluator outcomes/rules, future turns and hidden reasoning out of agent
@@ -104,7 +106,30 @@ after restart when Docker is available. If unavailable, document the blocker and
 exact Windows Docker Desktop/Linux verification commands; never claim a tested
 build. Commit/push this stage independently.
 
-## Stage 7 — distributed workers
+## Stage 6.1 — targeted corrections
+
+Keep the approved architecture. Configure live RPM/TPM and bounded waiting;
+reserve conservative request-specific tokens rather than always charging the
+maximum input ceiling. Distinguish temporary rate limiting from permanent
+spending exhaustion and add regression tests. Record effective variant, prompt
+hash/version, provider configuration, token bounds, dataset fingerprint and
+source revision in existing metadata fields. Hosted responses are not made
+deterministic by recording a seed. Document safeguarded as a prompt-based variant.
+Verify real Redis/PostgreSQL startup, health, authenticated connectivity and
+persistence in Docker/CI. Correct sequential handoff instructions, rerun native
+and Docker acceptance, preserve frozen contracts and commit independently.
+
+## Stage 7A — distributed queue and storage
+
+Introduce explicit batch/case/configuration/repetition identity and stable logical
+task IDs distinct from execution-attempt UUIDs. Separate intentional batches
+remain distinct. Redis distributes task references; PostgreSQL durably stores
+batch/task metadata and uniquely committed logical RunRecords. Keep isolated
+SQLite environments per attempt and the native RunStore. Export distributed
+JSONL on demand/after batch, never rebuild it after each result. Provide a tested
+offline submission, multiple-worker, persistence and export path. Commit/push.
+
+## Stage 7B — recovery and correctness (next authorized batch)
 
 Implement optional Redis-backed distribution with bounded concurrency,
 acknowledgements, leases/recovery, bounded retries, stable task IDs and atomic
@@ -114,11 +139,20 @@ reservations atomically only if reliable and tested within available time.
 Until then disable paid distributed execution, preserving standalone LocalGovernor
 and live execution. Define at-least-once
 delivery explicitly; do not claim exactly-once external side effects after crashes.
-Test worker termination, recovery, duplicate delivery, persistence-before-ACK
-failure and concurrent isolation. Benchmark identical deterministic offline
-workloads with 1, 2, 4 and optionally 8 real workers, recording workload, hardware,
-completed jobs, wall time, throughput/speedup, errors, recovery and bottlenecks. Never invent
-measurements. Commit/push separately.
+Test duplicate delivery, worker termination during execution and after PostgreSQL
+commit/before Redis ACK, expired leases, concurrent recovery, stale-worker commit
+attempts, temporary Redis/PostgreSQL outages, isolation, permanent failures and
+retry exhaustion. A stale/duplicate worker cannot overwrite a logical result.
+Document at-least-once execution; no exactly-once claim. Commit/push independently.
+
+## Stage 7C — measured scalability
+
+Benchmark equivalent reproducible offline workloads with 1, 2, 4 and optionally
+8 workers. Record hardware/resources, completed logical tasks, attempts, wall
+time, throughput/speedup, failures and recovery. Distinguish CPU-heavy from
+simulated I/O-heavy workloads; artificial sleeps alone do not demonstrate
+computational scaling. Never fabricate or extrapolate live LLM scaling.
+Commit/push independently.
 
 ## Stage 8 — local Kubernetes
 
@@ -145,3 +179,5 @@ limitations, environment requirements, contract requests, grading consumption,
 next-account steps and any uncommitted/unverified work. Keep at least one actual
 execution-generated compatibility RunRecord. Reserve final verification time;
 stop at an independently functioning milestone rather than rushing incomplete work.
+Before any external-agent/Marico integration, implement configurable trace
+redaction and synthetic-data privacy checks. No such integration in this batch.

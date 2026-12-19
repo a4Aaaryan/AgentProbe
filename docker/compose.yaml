@@ -5,6 +5,8 @@ services:
       context: ..
       dockerfile: docker/Dockerfile
       target: runtime
+      args:
+        SOURCE_REVISION: ${AGENTPROBE_SOURCE_REVISION:-unknown}
     init: true
     user: "10001:10001"
     read_only: true
@@ -40,11 +42,21 @@ services:
   redis:
     profiles: [supporting]
     image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
-    command: [redis-server, --appendonly, "yes", --maxmemory, "128mb", --maxmemory-policy, noeviction]
+    command:
+      - sh
+      - -ec
+      - |
+        password=$$(cat /run/secrets/redis_password)
+        test -n "$$password"
+        digest=$$(printf %s "$$password" | sha256sum | cut -d ' ' -f 1)
+        printf 'user default on #%s ~* &* +@all\n' "$$digest" > /tmp/agentprobe-users.acl
+        exec docker-entrypoint.sh redis-server --aclfile /tmp/agentprobe-users.acl --appendonly yes --maxmemory 128mb --maxmemory-policy noeviction
+    secrets:
+      - redis_password
     volumes:
       - redis-data:/data
     healthcheck:
-      test: [CMD, redis-cli, ping]
+      test: [CMD-SHELL, 'REDISCLI_AUTH=$$(cat /run/secrets/redis_password) redis-cli --no-auth-warning ping | grep -q PONG']
       interval: 5s
       timeout: 3s
       retries: 10
@@ -81,5 +93,7 @@ volumes:
   postgres-data:
 
 secrets:
+  redis_password:
+    file: ${AGENTPROBE_REDIS_PASSWORD_FILE:-./secrets/redis_password}
   postgres_password:
     file: ${AGENTPROBE_POSTGRES_PASSWORD_FILE:-./secrets/postgres_password}

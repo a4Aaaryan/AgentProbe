@@ -1,8 +1,8 @@
 # AgentProbe core handoff
 
 Updated: 19 December 2026. Branch: `core`. Continue sequentially from this branch;
-do not merge into main. This user-authorized batch covers Stages 5 and 6 only.
-Stop before Stage 7 until the user asks to continue.
+do not merge into main. Current authorized batch: Stage 6.1 and Stage 7A.
+Stop before Stage 7B for user review. Inherit the latest tested implementation.
 
 ## Exact checkpoints and stage status
 
@@ -14,7 +14,7 @@ Stage 5 commit:
 
 `8a7fb19ce4df54abd989506ff332af5a5760aeed`
 
-Original shared-contract base:
+Historical contract checkpoint (not a new development base):
 
 `25a734deb3a9e2987fd01a99628d21739b758ff1`
 
@@ -212,7 +212,7 @@ task correctness, and null usage/cost must remain unknown.
 1. Check out the latest core commit and rerun native tests/CLI smoke commands.
 2. Inspect the latest Docker CI result and run `python docker/verify.py` locally.
    Resolve any actual container failures before moving to distributed execution.
-3. Wait for user authorization, then implement Stage 7 as a separate milestone:
+3. Complete Stage 6.1 and Stage 7A in this batch. Stage 7B adds
    Redis delivery/leases, PostgreSQL logical-result uniqueness, durable ACK,
    bounded retries, shutdown/recovery and isolated offline execution. Keep paid
    distributed work disabled until global controls are tested.

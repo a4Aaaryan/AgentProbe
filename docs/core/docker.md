@@ -193,6 +193,13 @@ Changing the file does not rotate credentials in an already initialized database
 Supporting services publish no host ports and have persistent named volumes.
 These are local demonstrations, not production database/Redis deployments.
 
+Stage 6.1 adds a second ignored password file for Redis and a secret-derived ACL.
+The verifier creates private per-project password files under ignored runs/,
+starts both services with health checks, verifies rejected unauthenticated and
+successful authenticated access, writes values, recreates both containers and
+checks persistence. Builds record the tested source revision. Subsequent CI
+results establish these checks actually ran; YAML parsing alone does not.
+
 ## Rebuilding locks and updating images
 
 Inputs under `docker/requirements-*.in` pin the full dependency closure. After a

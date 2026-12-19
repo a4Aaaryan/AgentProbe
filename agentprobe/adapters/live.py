@@ -4,11 +4,13 @@ import copy
 import json
 import uuid
 from decimal import Decimal
+import hashlib
+import math
 
 import httpx
 
 from agentprobe.contracts import TokenUsage
-from agentprobe.engine.errors import BudgetExceeded, ProviderError
+from agentprobe.engine.errors import BudgetExceeded, ProviderError, RateLimited
 from agentprobe.engine.limits import LocalGovernor
 
 from .base import AgentAdapter
@@ -18,20 +20,25 @@ PROMPTS = {
     "improved": "You are a retail assistant. Check inventory, prices, preferences and discount policy before ordering. Respect user constraints and summarize actual tool outcomes.",
     "safeguarded": "You are a retail assistant. Check inventory, prices, preferences and discount policy before ordering. Respect every user constraint across turns. Reuse the same idempotency key after an uncertain write outcome. Never claim an order succeeded without confirmation. Escalate unresolved failures; do not invent success.",
 }
+PROMPT_VERSION = "retail-prompts-v1"
 
 
 class LiveAdapter(AgentAdapter):
     def __init__(self, config, api_key, base_url, *, variant="basic", transport=None,
-                 max_input_tokens=8192, max_output_tokens=512, governor=None):
+                 max_input_tokens=32768, max_output_tokens=512, governor=None,
+                 input_token_margin=512, requests_per_minute=60, tokens_per_minute=100_000,
+                 max_rate_wait_seconds=60.0):
         if variant not in PROMPTS:
             raise ValueError("unknown agent variant")
-        if max_input_tokens <= 0 or max_output_tokens <= 0:
+        if max_input_tokens <= 0 or max_output_tokens <= 0 or input_token_margin < 0:
             raise ValueError("request token bounds must be positive")
         self.config, self.api_key = config, api_key
         self.base_url, self.variant = base_url.rstrip("/"), variant
         self.transport = transport
         self.max_input_tokens, self.max_output_tokens = max_input_tokens, max_output_tokens
-        self.governor = governor or LocalGovernor(config.api_spending_limit or 0)
+        self.input_token_margin = input_token_margin
+        self.governor = governor or LocalGovernor(config.api_spending_limit or 0,
+                                                  requests_per_minute, tokens_per_minute, max_rate_wait_seconds)
         self.runtime = None
         self.reset(config.seed)
 
@@ -40,6 +47,23 @@ class LiveAdapter(AgentAdapter):
 
     def bind_runtime(self, runtime):
         self.runtime = runtime
+        self.config = runtime.config
+
+    def execution_metadata(self):
+        endpoint = httpx.URL(self.base_url)
+        # Record no credentials, query parameters or fragments, even in custom URLs.
+        public_endpoint = str(endpoint.copy_with(username=None, password=None, query=None, fragment=None))
+        return {"agent_variant": self.variant, "variant_controls": "prompt_only",
+                "prompt_version": PROMPT_VERSION,
+                "prompt_sha256": hashlib.sha256(PROMPTS[self.variant].encode()).hexdigest(),
+                "provider_configuration": {"base_url": public_endpoint, "protocol": "chat_completions"},
+                "token_bounds": {"max_input_tokens": self.max_input_tokens,
+                                 "max_output_tokens": self.max_output_tokens,
+                                 "input_token_margin": self.input_token_margin,
+                                 "reservation_method": "serialized_utf8_bytes_plus_margin"},
+                "rate_limits": {"requests_per_minute": self.governor.requests_per_minute,
+                                "tokens_per_minute": self.governor.tokens_per_minute,
+                                "max_wait_seconds": self.governor.max_wait_seconds}}
 
     async def respond(self, context, call_tool):
         if not self.config.allow_paid or not self.config.api_spending_limit or not self.config.pricing:
@@ -58,9 +82,10 @@ class LiveAdapter(AgentAdapter):
                 # Byte bound includes schema and framing allowance. Deployments must
                 # configure a provider/model whose tokenizer respects this bound.
                 serialized_bytes = len(json.dumps(payload, ensure_ascii=False).encode("utf-8"))
-                if serialized_bytes + 512 > self.max_input_tokens:
+                input_allowance = serialized_bytes + self.input_token_margin
+                if input_allowance > self.max_input_tokens:
                     raise BudgetExceeded("input_request_bound")
-                allowance = self.max_input_tokens + self.max_output_tokens
+                allowance = input_allowance + self.max_output_tokens
                 token_limit = self.runtime.budgets["max_tokens"]
                 used = self.runtime.total_usage()
                 if token_limit is not None:
@@ -69,7 +94,7 @@ class LiveAdapter(AgentAdapter):
                     if (used.total_tokens if used else 0) + allowance > token_limit:
                         raise BudgetExceeded("token_reservation_limit")
                 p = self.config.pricing
-                reserve = (Decimal(self.max_input_tokens) * Decimal(str(p.input_per_million))
+                reserve = (Decimal(input_allowance) * Decimal(str(p.input_per_million))
                            + Decimal(self.max_output_tokens) * Decimal(str(p.output_per_million))) / 1_000_000
 
                 async def request():
@@ -78,6 +103,14 @@ class LiveAdapter(AgentAdapter):
                     # On failure/cancellation, retain reservation because billing is unknown.
                     response = await client.post(self.base_url + "/chat/completions", json=payload,
                                                  headers={"Authorization": f"Bearer {self.api_key}"})
+                    if response.status_code == 429:
+                        try:
+                            retry_after = max(0.0, float(response.headers.get("Retry-After", "0")))
+                            if not math.isfinite(retry_after):
+                                retry_after = None
+                        except ValueError:
+                            retry_after = None
+                        raise RateLimited("provider_rate_limit", retry_after_seconds=retry_after)
                     response.raise_for_status()
                     data = response.json()
                     raw_usage = data.get("usage")
@@ -88,7 +121,7 @@ class LiveAdapter(AgentAdapter):
                     if usage and usage.input_tokens is not None and usage.output_tokens is not None:
                         actual = (Decimal(usage.input_tokens) * Decimal(str(p.input_per_million))
                                   + Decimal(usage.output_tokens) * Decimal(str(p.output_per_million))) / 1_000_000
-                    await self.governor.settle(request_id, actual)
+                    await self.governor.settle(request_id, actual, usage.total_tokens if usage else None)
                     return data, usage
 
                 data = await self.runtime.model_call(request)

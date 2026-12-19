@@ -19,6 +19,7 @@ from agentprobe.contracts import FaultConfig, PricingConfig, RunConfig
 from agentprobe.engine import run_batch
 from agentprobe.io import load_cases, load_json, load_runs
 from agentprobe.storage import RunStore
+from agentprobe.provenance import fingerprint
 
 app = typer.Typer(no_args_is_help=True, help="Execute agents and export replayable RunRecords.")
 
@@ -96,6 +97,10 @@ def run(
     base_url: Annotated[str, typer.Option(envvar="AGENTPROBE_BASE_URL")] = "https://api.openai.com/v1",
     max_input_tokens: Annotated[int, typer.Option(min=1)] = 32768,
     max_output_tokens: Annotated[int, typer.Option(min=1)] = 512,
+    input_token_margin: Annotated[int, typer.Option(min=0)] = 512,
+    requests_per_minute: Annotated[int, typer.Option(min=1, envvar="AGENTPROBE_REQUESTS_PER_MINUTE")] = 60,
+    tokens_per_minute: Annotated[int, typer.Option(min=1, envvar="AGENTPROBE_TOKENS_PER_MINUTE")] = 100000,
+    max_rate_wait: Annotated[float, typer.Option(min=0)] = 60.0,
 ):
     """Run a single case or batch. Results are saved as each execution finishes."""
     try:
@@ -117,6 +122,8 @@ def run(
             config_data["pricing"] = PricingConfig.model_validate(load_json(pricing)).model_dump()
         config_data["allow_paid"] = allow_paid
         config = RunConfig.model_validate(config_data)
+        config.metadata["provenance"] = {"dataset_fingerprint": fingerprint([c.model_dump(mode="json") for c in cases]),
+                                         "dataset_fingerprint_scope": "complete_input_dataset"}
     except ValidationError:
         fail("Invalid run, pricing or fault configuration; check the v1 schema.")
     except (OSError, ValueError) as exc:
@@ -132,11 +139,12 @@ def run(
         from agentprobe.adapters.live import LiveAdapter
         from agentprobe.engine.limits import LocalGovernor
 
-        governor = LocalGovernor(config.api_spending_limit)
+        governor = LocalGovernor(config.api_spending_limit, requests_per_minute, tokens_per_minute, max_rate_wait)
 
         def factory():
             return LiveAdapter(config, api_key, base_url, variant=variant.value, governor=governor,
-                               max_input_tokens=max_input_tokens, max_output_tokens=max_output_tokens)
+                               max_input_tokens=max_input_tokens, max_output_tokens=max_output_tokens,
+                               input_token_margin=input_token_margin)
     else:
         factory = ReferenceAgent
 

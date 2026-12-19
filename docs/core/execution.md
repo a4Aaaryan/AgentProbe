@@ -74,6 +74,10 @@ input values. `validate-runs` accepts the corresponding RunRecord formats.
 | `--base-url URL` | Chat Completions-compatible endpoint base |
 | `--max-input-tokens N` | Conservative per-request reservation, default 32768 |
 | `--max-output-tokens N` | Maximum requested output tokens, default 512 |
+| `--input-token-margin N` | Conservative framing allowance, default 512 |
+| `--requests-per-minute N` | Local batch RPM limit, default 60 |
+| `--tokens-per-minute N` | Local batch TPM limit, default 100000 |
+| `--max-rate-wait SECONDS` | Bounded temporary quota wait, default 60 |
 
 CLI overrides take precedence over RunConfig. A RunConfig example:
 
