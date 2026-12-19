@@ -1,0 +1,62 @@
+[
+  {
+    "workload": "retail_cpu",
+    "workers": 1,
+    "measurements": 3,
+    "median_worker_phase_seconds": 10.366977985000005,
+    "median_throughput_tasks_per_second": 4.630086035626897,
+    "speedup_over_one_worker": 1.0,
+    "min_seconds": 10.168642212000009,
+    "max_seconds": 10.693183223000005
+  },
+  {
+    "workload": "retail_cpu",
+    "workers": 2,
+    "measurements": 3,
+    "median_worker_phase_seconds": 10.734534665999973,
+    "median_throughput_tasks_per_second": 4.4715492094904485,
+    "speedup_over_one_worker": 0.9657594211173263,
+    "min_seconds": 10.639930267000011,
+    "max_seconds": 10.758524728999987
+  },
+  {
+    "workload": "retail_cpu",
+    "workers": 4,
+    "measurements": 3,
+    "median_worker_phase_seconds": 12.426645853000025,
+    "median_throughput_tasks_per_second": 3.862667413863082,
+    "speedup_over_one_worker": 0.8342539175603224,
+    "min_seconds": 11.896006854000007,
+    "max_seconds": 12.63104557699998
+  },
+  {
+    "workload": "simulated_io",
+    "workers": 1,
+    "measurements": 3,
+    "median_worker_phase_seconds": 23.098317912000027,
+    "median_throughput_tasks_per_second": 2.078073398369111,
+    "speedup_over_one_worker": 1.0,
+    "min_seconds": 23.055854721000003,
+    "max_seconds": 23.31714460500001
+  },
+  {
+    "workload": "simulated_io",
+    "workers": 2,
+    "measurements": 3,
+    "median_worker_phase_seconds": 12.906953973999975,
+    "median_throughput_tasks_per_second": 3.718925479760147,
+    "speedup_over_one_worker": 1.7896025629695231,
+    "min_seconds": 12.357696572000009,
+    "max_seconds": 13.63227746199999
+  },
+  {
+    "workload": "simulated_io",
+    "workers": 4,
+    "measurements": 3,
+    "median_worker_phase_seconds": 12.474569046999989,
+    "median_throughput_tasks_per_second": 3.847828315283046,
+    "speedup_over_one_worker": 1.8516325353584016,
+    "min_seconds": 12.343276800000012,
+    "max_seconds": 12.738995692999993
+  }
+]

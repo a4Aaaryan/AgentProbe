@@ -2,17 +2,19 @@
 
 Updated: 19 December 2026. Branch: `core`. Continue sequentially from this branch;
 do not merge into main. Current authorized batch: Stage 7B and Stage 7C.
-Stop after Stage 7C for independent verification; Kubernetes is not authorized.
+Stages 7B/7C are complete; paused for independent verification. Kubernetes is not authorized.
 Inherit the latest tested implementation.
 
 ## Exact checkpoints and stage status
 
 Latest implementation commit, verified natively and by all nine CI jobs:
 
-`50c0afb96cfd71537dec589cdf1bcae3ad16061a` (Stage 7B)
+`42001773d666b6ed998487aaed85f19123e3d520` (Stage 7C measured implementation)
 
-Stage 7C benchmark harness: `9d879776226dcb8670f0c687c025cd4ca87bc4af`.
-Measurements/CI for that harness are in progress.
+Stage 7B independently verified checkpoint: `50c0afb96cfd71537dec589cdf1bcae3ad16061a`.
+Initial Stage 7C harness: `9d879776226dcb8670f0c687c025cd4ca87bc4af`.
+The latest checkpoint corrects a report extraction query and passed all nine
+CI jobs, including repeated measurements. Final documentation/evidence follows.
 
 Final Stage 6.1 correction checkpoint:
 
@@ -42,7 +44,7 @@ out revision. [work-summary.md](work-summary.md) describes Stages 0–4 in detai
 | 6.1: targeted corrections | Completed; quotas/provenance and real authenticated service persistence verified |
 | 7A: distributed queue/storage | Completed; real services and two independent worker containers verified |
 | 7B: recovery/correctness | Completed; native and all nine real-service CI jobs passed |
-| 7C: measured scalability | Harness implemented; repeated measurements in progress |
+| 7C: measured scalability | Completed; eighteen repeated samples, measured evidence committed |
 | 8: Kubernetes | Not started |
 
 No evaluation algorithms, golden dataset, analytics implementation or dashboard
@@ -151,6 +153,15 @@ it does not grade task success.
   Independent worker containers again committed twelve unique logical records.
   One older Windows cancellation test exposed floating-point timing; a controlled
   clock and explicit wait signal now make the test deterministic.
+- [Stage 7C CI 50488251333](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50488251333)
+  passed all nine jobs, including the 76-container/26-distributed acceptance tests
+  and the repeated offline experiments. Eighteen measured batches committed 864
+  unique logical results in 864 attempts with zero execution errors, exhaustion
+  or recovery. All configured worker processes participated in every batch.
+  Artifact 17309837342 matched its SHA-256 locally; identities, seeds, fingerprints,
+  counts, final state checks and median/speedup calculations were independently
+  verified. Complete observations, cases and diagnostics are committed under
+  [benchmarks/](benchmarks/observations.json).
 
 Actual engine-generated artifact:
 [examples/executed-run.json](examples/executed-run.json), run ID
@@ -223,9 +234,14 @@ at least once; unique committed results do not establish exactly-once execution.
 Schema version 2 upgrades Stage 7A data transactionally, without deleting volumes.
 Stop old Stage 7A workers and back up PostgreSQL before `distributed init`;
 mixed old/new workers are unsupported. Recovery configuration and exact boundaries
-are in [distributed.md](distributed.md). Stage 7C measurements use the committed
-[experiment method](scalability.md); no results are claimed until collected.
-Stage 8 is not authorized. Stop after 7C for independent verification.
+are in [distributed.md](distributed.md). Stage 7C measurements and reproduction
+are in [scalability.md](scalability.md). With fixed shared service limits,
+1/2/4-process median throughput was 4.630/4.472/3.863 tasks/s for CPU-oriented
+retail execution (1.000/0.966/0.834x), and 2.078/3.719/3.848 for separately
+labelled simulated I/O (1.000/1.790/1.852x). No CPU scaling benefit was observed.
+Connection/commit latency rose with replicas; resource/service causality has not
+been isolated, and no pool was introduced. Do not extrapolate to live LLM work.
+Stage 8 is not authorized. Work is paused after 7C for independent verification.
 
 Paid distributed execution must remain disabled until a reliable, tested global
 budget/rate coordinator exists. Preserve the single-process LocalGovernor and
@@ -261,7 +277,8 @@ execution and targets a local kind/Minikube cluster suitable for a 16 GB laptop.
 - Container builds, native behavior, authenticated service persistence and real
   distributed normal-path execution passed Ubuntu CI. Local Windows Docker
   Desktop and cluster deployment remain unverified. Stage 7B recovery tests passed
-  remotely; throughput/scaling measurements are a separate Stage 7C experiment.
+  remotely; Stage 7C measurements apply only to the recorded offline fixtures and
+  fixed shared resources. Simulated waiting speedup is not computational scaling.
 - No connection pool is implemented. Prolonged dependency failure exits after
   bounded retries, leaving work for another/restarted worker. Heartbeat loss
   cancels cooperative work and stale commits remain fenced. Hard-killed processes
@@ -296,7 +313,7 @@ task correctness, and null usage/cost must remain unknown.
 1. Check out the latest core commit and rerun native tests/CLI smoke commands.
 2. Inspect the latest Docker CI result and run `python docker/verify.py` locally.
    Resolve any actual container failures before moving to distributed execution.
-3. Complete and independently verify Stage 7C measured evidence, then pause.
+3. Independently review Stage 7B/7C and the committed measured evidence. Work is paused.
    Keep paid distributed execution disabled. Do not start Kubernetes, Prometheus,
    Grafana or Helm in this batch.
 4. The evaluation engine, dataset and scientific benchmarks are the next major
@@ -308,7 +325,9 @@ task correctness, and null usage/cost must remain unknown.
 
 ## Verification update
 
-Stage 7B at `50c0afb96cfd71537dec589cdf1bcae3ad16061a` passed the full nine-job
-workflow and native checks. Stage 7C measurements are in progress from the
-independent benchmark harness commit listed above. No branch merge, paid run,
-evaluation implementation or Kubernetes deployment has been performed.
+Stage 7B at `50c0afb96cfd71537dec589cdf1bcae3ad16061a` and Stage 7C at
+`42001773d666b6ed998487aaed85f19123e3d520` passed their full nine-job workflows.
+Only final documentation and measured evidence follow the latest implementation
+checkpoint; execution code is unchanged. All deliverables are committed/pushed
+at handoff. No branch merge, paid run, evaluation implementation or Kubernetes
+deployment has been performed. Paused for independent verification.

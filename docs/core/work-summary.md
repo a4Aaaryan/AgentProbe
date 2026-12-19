@@ -7,14 +7,15 @@ Updated: 19 December 2026.
 Stages 0–7A are approved, committed and pushed to `core`. The current authorized
 batch is Stage 7B recovery/correctness followed by Stage 7C measurements, then
 pause for independent verification. Stage 7B passed all nine real-service CI
-jobs; Stage 7C measurements are in progress. Kubernetes is outside this batch.
+jobs; Stage 7C measurements are complete. Paused for independent verification.
+Kubernetes is outside this batch.
 Development remains sequential.
 
 The latest tested implementation commit is:
 
-`50c0afb96cfd71537dec589cdf1bcae3ad16061a` (Stage 7B)
+`42001773d666b6ed998487aaed85f19123e3d520` (Stage 7C)
 
-The Stage 7C harness follows at `9d879776226dcb8670f0c687c025cd4ca87bc4af`. See
+Stage 7B passed independently at `50c0afb96cfd71537dec589cdf1bcae3ad16061a`. See
 [handoff.md](handoff.md) for exact commands, environment requirements, verification
 evidence and next-account instructions.
 
@@ -161,6 +162,7 @@ Each implemented stage was committed and pushed independently.
 | 6.1: quotas, provenance and authenticated services | `e7d4438ac5d8939058fc71d6a5cab0b6e5457c0d` | 68 passed, 1 skipped locally; 69 container tests and all nine jobs passed |
 | 7A: queue and PostgreSQL storage | `c538281f3d5d8598652dfa172db26f26e98af485` | 74 passed, 6 skipped locally; real distributed acceptance and all nine CI jobs passed |
 | 7B: fenced recovery and migrations | `50c0afb96cfd71537dec589cdf1bcae3ad16061a` | 75 passed, 20 skipped locally; 76 container and 26 distributed tests, all nine CI jobs passed |
+| 7C: measured scalability | `42001773d666b6ed998487aaed85f19123e3d520` | All nine CI jobs passed; eighteen measured batches, 864 logical results/attempts, evidence verified locally |
 
 Latest local checks on 19 December 2026 in the Windows/Python 3.12 environment:
 
@@ -277,8 +279,22 @@ The [committed experiment method](scalability.md) uses 48 equivalent offline tas
 three rounds at 1/2/4 worker processes, alternating execution order, fixed seeds
 and budgets. It includes actual retail/SQLite/snapshot execution and separately
 labelled simulated I/O, records engine/process timing and service/connection
-overhead, and collects hardware/cgroup/Docker resource allocations. Measurements
-are in progress; no speedup claim has been made. No pooling or Kubernetes added.
+overhead, and collects hardware/cgroup/Docker resource allocations. All eighteen
+measured samples completed with 864 unique logical results/attempts, zero errors
+and zero recovery/exhaustion. The four-process CPU-oriented workload slowed to
+0.834x baseline throughput; simulated I/O improved to 1.852x. The 1/2/4-process
+median throughput was 4.630/4.472/3.863 tasks/s and 2.078/3.719/3.848 respectively.
+Connection establishment and commit latency increased with replicas under fixed
+half-CPU PostgreSQL limits. No general CPU-scaling or live-LLM claim is supported;
+connection reuse remains a candidate requiring controlled validation. No pool or
+Kubernetes added. Eight processes were omitted on the four-vCPU runner.
+
+[Stage 7C CI](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50488251333)
+passed all nine jobs. Artifact 17309837342 was downloaded, SHA-256 checked,
+and its task identities, configurations, seeds, worker participation, final states
+and median/speedup arithmetic independently validated. The full measured evidence
+is committed in [benchmarks/observations.json](benchmarks/observations.json), with
+the complete report and reproduction method in [scalability.md](scalability.md).
 
 ## Stage status and remaining work
 
@@ -289,15 +305,15 @@ are in progress; no speedup claim has been made. No pooling or Kubernetes added.
 | 6.1 | Live quota/provenance corrections and authenticated service persistence | Completed and verified in CI |
 | 7A | Redis task references, PostgreSQL unique logical results and on-demand exports | Completed and verified in CI |
 | 7B | Leases, retries, abandoned-task/stale-worker/outage recovery tests | Completed; all nine CI jobs passed |
-| 7C | Equivalent-workload 1/2/4/(optional 8)-worker benchmarks | Harness committed; measurements in progress |
+| 7C | Equivalent-workload 1/2/4/(optional 8)-worker benchmarks | Completed; repeated measured evidence verified and committed |
 | 8 | Local kind/Minikube deployment manifests, probes, secrets, resources and cluster validation | Not started |
 
 Standalone offline execution remains available without Docker or distributed
 services. Docker configuration, locked dependencies, optional supporting services
 and verification instructions are in [docker.md](docker.md). No local container
-builds, Kubernetes deployments or throughput benchmarks have been completed.
-Distributed normal-path and recovery tests passed remotely; scaling experiments
-are in progress in the separate Stage 7C harness.
+builds or Kubernetes deployments have been completed locally. Distributed
+normal-path/recovery tests and repeated throughput measurements passed remotely
+on the recorded Ubuntu GitHub Actions host; no local Docker result is claimed.
 
 ## Current limitations and sequential handoff
 
@@ -326,4 +342,5 @@ batches, fresh-install checks and CI passed; export/recovery protections and
 tests were added, but the original cause was not established. See the handoff
 for this and other remaining limitations.
 
-Stages 6.1 and 7A are approved. The authorized Stage 7B/7C batch is in progress.
+Stages 7B and 7C are complete. Work is paused for independent verification;
+Kubernetes and additional infrastructure require explicit authorization.

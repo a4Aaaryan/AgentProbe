@@ -1,0 +1,26 @@
+{
+  "workers": {
+    "NanoCpus": 4000000000,
+    "Memory": 2147483648,
+    "PidsLimit": 256,
+    "CpuQuota": 0,
+    "CpuPeriod": 0,
+    "CpusetCpus": ""
+  },
+  "redis": {
+    "NanoCpus": 500000000,
+    "Memory": 268435456,
+    "PidsLimit": null,
+    "CpuQuota": 0,
+    "CpuPeriod": 0,
+    "CpusetCpus": ""
+  },
+  "postgres": {
+    "NanoCpus": 500000000,
+    "Memory": 536870912,
+    "PidsLimit": null,
+    "CpuQuota": 0,
+    "CpuPeriod": 0,
+    "CpusetCpus": ""
+  }
+}

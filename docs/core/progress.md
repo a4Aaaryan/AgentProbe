@@ -135,7 +135,7 @@
   in the explicit distributed suite. Downloaded artifact SHA-256 matched GitHub;
   all twelve exported records validated locally and showed two executing worker
   slots. One actual export is docs/core/examples/distributed-run.json.
- 
+
 ## Stage 7B
 
 - Preserved the approved architecture and frozen evaluator contracts. Added
@@ -166,3 +166,18 @@
   warmup executed, then report extraction failed because the SQL query treated
   the canonical orders map as an array. Corrected extraction to count object keys.
   No scaling result is claimed from this failed experiment.
+- Corrected measured implementation 42001773d666b6ed998487aaed85f19123e3d520
+  passed all nine jobs in CI 50488251333: 76 container tests, 26 distributed tests,
+  authenticated persistence, independent worker acceptance and repeated benchmark.
+- Eighteen equivalent 48-task samples: 864 unique logical results/attempts, no
+  execution errors, exhaustion or recovery. All configured processes participated.
+  Median 1/2/4-worker throughput: CPU-oriented 4.630/4.472/3.863 tasks/s
+  (1.000/0.966/0.834x); simulated I/O 2.078/3.719/3.848 (1.000/1.790/1.852x).
+  CPU execution did not scale under the measured shared service limits. No pool
+  was added; connection overhead is measured and causality/limits documented.
+- Downloaded artifact 17309837342 matched published SHA-256
+  892c5cd7b9a56cc2d320c7e3272efc3a29d09fe9d89cba3414928b31daf84849.
+  Independently rebuilt task/configuration identities and seeds, validated counts,
+  process participation and final states, and recomputed medians/speedup. Raw
+  evidence and the report are committed under docs/core/benchmarks and scalability.md.
+  Paused after Stage 7C for independent verification. Kubernetes not started.

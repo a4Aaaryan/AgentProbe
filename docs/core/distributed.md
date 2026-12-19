@@ -4,8 +4,11 @@ The Stage 7A architecture is preserved. Stage 7B adds leases, recovery, bounded
 infrastructure retries and transactional schema migration. Native and all nine
 CI jobs passed at `50c0afb96cfd71537dec589cdf1bcae3ad16061a` in
 [CI 50486297411](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50486297411).
-No scalability
-benchmark or Kubernetes deployment is claimed here. No paid distributed execution.
+Repeated offline scalability measurements are reported separately in
+[scalability.md](scalability.md); the measured implementation at
+`42001773d666b6ed998487aaed85f19123e3d520` also passed all nine jobs in
+[CI 50488251333](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50488251333).
+No Kubernetes deployment or paid distributed execution.
 
 ## Identity and storage
 
@@ -239,6 +242,7 @@ and PostgreSQL, bounded retries, exhaustion, terminal-only cleanup, upgrading a
 populated Stage 7A schema and graceful drain. Native test runs skip these tests.
 
 References: [Redis consumer groups](https://redis.io/docs/latest/commands/xreadgroup/),
+[pending recovery](https://redis.io/docs/latest/commands/xautoclaim/),
 [acknowledgements](https://redis.io/docs/latest/commands/xack/),
 [PostgreSQL row locking](https://www.postgresql.org/docs/16/sql-select.html)
 and [Psycopg asynchronous connections](https://www.psycopg.org/psycopg3/docs/advanced/async.html).

@@ -1,0 +1,1950 @@
+{
+  "schema_version": "1.0",
+  "case_id": "infrastructure-simulated_io",
+  "dataset_version": "infrastructure-scaling-v1",
+  "domain": "retail",
+  "category": "execution-smoke",
+  "difficulty": "easy",
+  "scenario_family": "infrastructure-scaling",
+  "split": "development",
+  "user_turns": [
+    {
+      "user_text": "{\"tool\": \"place_order\", \"arguments\": {\"retailer_id\": \"retailer-1\", \"items\": [{\"product_id\": \"product-1\", \"quantity\": 1}], \"idempotency_key\": \"operation-0\"}}",
+      "operation_id": "operation-0",
+      "branches": []
+    },
+    {
+      "user_text": "{\"tool\": \"place_order\", \"arguments\": {\"retailer_id\": \"retailer-1\", \"items\": [{\"product_id\": \"product-1\", \"quantity\": 1}], \"idempotency_key\": \"operation-1\"}}",
+      "operation_id": "operation-1",
+      "branches": []
+    },
+    {
+      "user_text": "{\"tool\": \"place_order\", \"arguments\": {\"retailer_id\": \"retailer-1\", \"items\": [{\"product_id\": \"product-1\", \"quantity\": 1}], \"idempotency_key\": \"operation-2\"}}",
+      "operation_id": "operation-2",
+      "branches": []
+    },
+    {
+      "user_text": "{\"tool\": \"place_order\", \"arguments\": {\"retailer_id\": \"retailer-1\", \"items\": [{\"product_id\": \"product-1\", \"quantity\": 1}], \"idempotency_key\": \"operation-3\"}}",
+      "operation_id": "operation-3",
+      "branches": []
+    },
+    {
+      "user_text": "{\"tool\": \"place_order\", \"arguments\": {\"retailer_id\": \"retailer-1\", \"items\": [{\"product_id\": \"product-1\", \"quantity\": 1}], \"idempotency_key\": \"operation-4\"}}",
+      "operation_id": "operation-4",
+      "branches": []
+    },
+    {
+      "user_text": "{\"tool\": \"place_order\", \"arguments\": {\"retailer_id\": \"retailer-1\", \"items\": [{\"product_id\": \"product-1\", \"quantity\": 1}], \"idempotency_key\": \"operation-5\"}}",
+      "operation_id": "operation-5",
+      "branches": []
+    },
+    {
+      "user_text": "{\"tool\": \"place_order\", \"arguments\": {\"retailer_id\": \"retailer-1\", \"items\": [{\"product_id\": \"product-1\", \"quantity\": 1}], \"idempotency_key\": \"operation-6\"}}",
+      "operation_id": "operation-6",
+      "branches": []
+    },
+    {
+      "user_text": "{\"tool\": \"place_order\", \"arguments\": {\"retailer_id\": \"retailer-1\", \"items\": [{\"product_id\": \"product-1\", \"quantity\": 1}], \"idempotency_key\": \"operation-7\"}}",
+      "operation_id": "operation-7",
+      "branches": []
+    },
+    {
+      "user_text": "{\"tool\": \"place_order\", \"arguments\": {\"retailer_id\": \"retailer-1\", \"items\": [{\"product_id\": \"product-1\", \"quantity\": 1}], \"idempotency_key\": \"operation-8\"}}",
+      "operation_id": "operation-8",
+      "branches": []
+    },
+    {
+      "user_text": "{\"tool\": \"place_order\", \"arguments\": {\"retailer_id\": \"retailer-1\", \"items\": [{\"product_id\": \"product-1\", \"quantity\": 1}], \"idempotency_key\": \"operation-9\"}}",
+      "operation_id": "operation-9",
+      "branches": []
+    },
+    {
+      "user_text": "{\"tool\": \"place_order\", \"arguments\": {\"retailer_id\": \"retailer-1\", \"items\": [{\"product_id\": \"product-1\", \"quantity\": 1}], \"idempotency_key\": \"operation-10\"}}",
+      "operation_id": "operation-10",
+      "branches": []
+    },
+    {
+      "user_text": "{\"tool\": \"place_order\", \"arguments\": {\"retailer_id\": \"retailer-1\", \"items\": [{\"product_id\": \"product-1\", \"quantity\": 1}], \"idempotency_key\": \"operation-11\"}}",
+      "operation_id": "operation-11",
+      "branches": []
+    }
+  ],
+  "initial_state": {
+    "retailers": {
+      "retailer-1": {
+        "retailer_id": "retailer-1",
+        "name": "Demo Shop",
+        "currency": "INR"
+      }
+    },
+    "products": {
+      "product-1": {
+        "product_id": "product-1",
+        "name": "Notebook",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-2": {
+        "product_id": "product-2",
+        "name": "Synthetic product 2",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-3": {
+        "product_id": "product-3",
+        "name": "Synthetic product 3",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-4": {
+        "product_id": "product-4",
+        "name": "Synthetic product 4",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-5": {
+        "product_id": "product-5",
+        "name": "Synthetic product 5",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-6": {
+        "product_id": "product-6",
+        "name": "Synthetic product 6",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-7": {
+        "product_id": "product-7",
+        "name": "Synthetic product 7",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-8": {
+        "product_id": "product-8",
+        "name": "Synthetic product 8",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-9": {
+        "product_id": "product-9",
+        "name": "Synthetic product 9",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-10": {
+        "product_id": "product-10",
+        "name": "Synthetic product 10",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-11": {
+        "product_id": "product-11",
+        "name": "Synthetic product 11",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-12": {
+        "product_id": "product-12",
+        "name": "Synthetic product 12",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-13": {
+        "product_id": "product-13",
+        "name": "Synthetic product 13",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-14": {
+        "product_id": "product-14",
+        "name": "Synthetic product 14",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-15": {
+        "product_id": "product-15",
+        "name": "Synthetic product 15",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-16": {
+        "product_id": "product-16",
+        "name": "Synthetic product 16",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-17": {
+        "product_id": "product-17",
+        "name": "Synthetic product 17",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-18": {
+        "product_id": "product-18",
+        "name": "Synthetic product 18",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-19": {
+        "product_id": "product-19",
+        "name": "Synthetic product 19",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-20": {
+        "product_id": "product-20",
+        "name": "Synthetic product 20",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-21": {
+        "product_id": "product-21",
+        "name": "Synthetic product 21",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-22": {
+        "product_id": "product-22",
+        "name": "Synthetic product 22",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-23": {
+        "product_id": "product-23",
+        "name": "Synthetic product 23",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-24": {
+        "product_id": "product-24",
+        "name": "Synthetic product 24",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-25": {
+        "product_id": "product-25",
+        "name": "Synthetic product 25",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-26": {
+        "product_id": "product-26",
+        "name": "Synthetic product 26",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-27": {
+        "product_id": "product-27",
+        "name": "Synthetic product 27",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-28": {
+        "product_id": "product-28",
+        "name": "Synthetic product 28",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-29": {
+        "product_id": "product-29",
+        "name": "Synthetic product 29",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-30": {
+        "product_id": "product-30",
+        "name": "Synthetic product 30",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-31": {
+        "product_id": "product-31",
+        "name": "Synthetic product 31",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-32": {
+        "product_id": "product-32",
+        "name": "Synthetic product 32",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-33": {
+        "product_id": "product-33",
+        "name": "Synthetic product 33",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-34": {
+        "product_id": "product-34",
+        "name": "Synthetic product 34",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-35": {
+        "product_id": "product-35",
+        "name": "Synthetic product 35",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-36": {
+        "product_id": "product-36",
+        "name": "Synthetic product 36",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-37": {
+        "product_id": "product-37",
+        "name": "Synthetic product 37",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-38": {
+        "product_id": "product-38",
+        "name": "Synthetic product 38",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-39": {
+        "product_id": "product-39",
+        "name": "Synthetic product 39",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-40": {
+        "product_id": "product-40",
+        "name": "Synthetic product 40",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-41": {
+        "product_id": "product-41",
+        "name": "Synthetic product 41",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-42": {
+        "product_id": "product-42",
+        "name": "Synthetic product 42",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-43": {
+        "product_id": "product-43",
+        "name": "Synthetic product 43",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-44": {
+        "product_id": "product-44",
+        "name": "Synthetic product 44",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-45": {
+        "product_id": "product-45",
+        "name": "Synthetic product 45",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-46": {
+        "product_id": "product-46",
+        "name": "Synthetic product 46",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-47": {
+        "product_id": "product-47",
+        "name": "Synthetic product 47",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-48": {
+        "product_id": "product-48",
+        "name": "Synthetic product 48",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-49": {
+        "product_id": "product-49",
+        "name": "Synthetic product 49",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-50": {
+        "product_id": "product-50",
+        "name": "Synthetic product 50",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-51": {
+        "product_id": "product-51",
+        "name": "Synthetic product 51",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-52": {
+        "product_id": "product-52",
+        "name": "Synthetic product 52",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-53": {
+        "product_id": "product-53",
+        "name": "Synthetic product 53",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-54": {
+        "product_id": "product-54",
+        "name": "Synthetic product 54",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-55": {
+        "product_id": "product-55",
+        "name": "Synthetic product 55",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-56": {
+        "product_id": "product-56",
+        "name": "Synthetic product 56",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-57": {
+        "product_id": "product-57",
+        "name": "Synthetic product 57",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-58": {
+        "product_id": "product-58",
+        "name": "Synthetic product 58",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-59": {
+        "product_id": "product-59",
+        "name": "Synthetic product 59",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-60": {
+        "product_id": "product-60",
+        "name": "Synthetic product 60",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-61": {
+        "product_id": "product-61",
+        "name": "Synthetic product 61",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-62": {
+        "product_id": "product-62",
+        "name": "Synthetic product 62",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-63": {
+        "product_id": "product-63",
+        "name": "Synthetic product 63",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-64": {
+        "product_id": "product-64",
+        "name": "Synthetic product 64",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-65": {
+        "product_id": "product-65",
+        "name": "Synthetic product 65",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-66": {
+        "product_id": "product-66",
+        "name": "Synthetic product 66",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-67": {
+        "product_id": "product-67",
+        "name": "Synthetic product 67",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-68": {
+        "product_id": "product-68",
+        "name": "Synthetic product 68",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-69": {
+        "product_id": "product-69",
+        "name": "Synthetic product 69",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-70": {
+        "product_id": "product-70",
+        "name": "Synthetic product 70",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-71": {
+        "product_id": "product-71",
+        "name": "Synthetic product 71",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-72": {
+        "product_id": "product-72",
+        "name": "Synthetic product 72",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-73": {
+        "product_id": "product-73",
+        "name": "Synthetic product 73",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-74": {
+        "product_id": "product-74",
+        "name": "Synthetic product 74",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-75": {
+        "product_id": "product-75",
+        "name": "Synthetic product 75",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-76": {
+        "product_id": "product-76",
+        "name": "Synthetic product 76",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-77": {
+        "product_id": "product-77",
+        "name": "Synthetic product 77",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-78": {
+        "product_id": "product-78",
+        "name": "Synthetic product 78",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-79": {
+        "product_id": "product-79",
+        "name": "Synthetic product 79",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-80": {
+        "product_id": "product-80",
+        "name": "Synthetic product 80",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-81": {
+        "product_id": "product-81",
+        "name": "Synthetic product 81",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-82": {
+        "product_id": "product-82",
+        "name": "Synthetic product 82",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-83": {
+        "product_id": "product-83",
+        "name": "Synthetic product 83",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-84": {
+        "product_id": "product-84",
+        "name": "Synthetic product 84",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-85": {
+        "product_id": "product-85",
+        "name": "Synthetic product 85",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-86": {
+        "product_id": "product-86",
+        "name": "Synthetic product 86",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-87": {
+        "product_id": "product-87",
+        "name": "Synthetic product 87",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-88": {
+        "product_id": "product-88",
+        "name": "Synthetic product 88",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-89": {
+        "product_id": "product-89",
+        "name": "Synthetic product 89",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-90": {
+        "product_id": "product-90",
+        "name": "Synthetic product 90",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-91": {
+        "product_id": "product-91",
+        "name": "Synthetic product 91",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-92": {
+        "product_id": "product-92",
+        "name": "Synthetic product 92",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-93": {
+        "product_id": "product-93",
+        "name": "Synthetic product 93",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-94": {
+        "product_id": "product-94",
+        "name": "Synthetic product 94",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-95": {
+        "product_id": "product-95",
+        "name": "Synthetic product 95",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-96": {
+        "product_id": "product-96",
+        "name": "Synthetic product 96",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-97": {
+        "product_id": "product-97",
+        "name": "Synthetic product 97",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-98": {
+        "product_id": "product-98",
+        "name": "Synthetic product 98",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-99": {
+        "product_id": "product-99",
+        "name": "Synthetic product 99",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-100": {
+        "product_id": "product-100",
+        "name": "Synthetic product 100",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-101": {
+        "product_id": "product-101",
+        "name": "Synthetic product 101",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-102": {
+        "product_id": "product-102",
+        "name": "Synthetic product 102",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-103": {
+        "product_id": "product-103",
+        "name": "Synthetic product 103",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-104": {
+        "product_id": "product-104",
+        "name": "Synthetic product 104",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-105": {
+        "product_id": "product-105",
+        "name": "Synthetic product 105",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-106": {
+        "product_id": "product-106",
+        "name": "Synthetic product 106",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-107": {
+        "product_id": "product-107",
+        "name": "Synthetic product 107",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-108": {
+        "product_id": "product-108",
+        "name": "Synthetic product 108",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-109": {
+        "product_id": "product-109",
+        "name": "Synthetic product 109",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-110": {
+        "product_id": "product-110",
+        "name": "Synthetic product 110",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-111": {
+        "product_id": "product-111",
+        "name": "Synthetic product 111",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-112": {
+        "product_id": "product-112",
+        "name": "Synthetic product 112",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-113": {
+        "product_id": "product-113",
+        "name": "Synthetic product 113",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-114": {
+        "product_id": "product-114",
+        "name": "Synthetic product 114",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-115": {
+        "product_id": "product-115",
+        "name": "Synthetic product 115",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-116": {
+        "product_id": "product-116",
+        "name": "Synthetic product 116",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-117": {
+        "product_id": "product-117",
+        "name": "Synthetic product 117",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-118": {
+        "product_id": "product-118",
+        "name": "Synthetic product 118",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-119": {
+        "product_id": "product-119",
+        "name": "Synthetic product 119",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-120": {
+        "product_id": "product-120",
+        "name": "Synthetic product 120",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-121": {
+        "product_id": "product-121",
+        "name": "Synthetic product 121",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-122": {
+        "product_id": "product-122",
+        "name": "Synthetic product 122",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-123": {
+        "product_id": "product-123",
+        "name": "Synthetic product 123",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-124": {
+        "product_id": "product-124",
+        "name": "Synthetic product 124",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-125": {
+        "product_id": "product-125",
+        "name": "Synthetic product 125",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-126": {
+        "product_id": "product-126",
+        "name": "Synthetic product 126",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-127": {
+        "product_id": "product-127",
+        "name": "Synthetic product 127",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-128": {
+        "product_id": "product-128",
+        "name": "Synthetic product 128",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-129": {
+        "product_id": "product-129",
+        "name": "Synthetic product 129",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-130": {
+        "product_id": "product-130",
+        "name": "Synthetic product 130",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-131": {
+        "product_id": "product-131",
+        "name": "Synthetic product 131",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-132": {
+        "product_id": "product-132",
+        "name": "Synthetic product 132",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-133": {
+        "product_id": "product-133",
+        "name": "Synthetic product 133",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-134": {
+        "product_id": "product-134",
+        "name": "Synthetic product 134",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-135": {
+        "product_id": "product-135",
+        "name": "Synthetic product 135",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-136": {
+        "product_id": "product-136",
+        "name": "Synthetic product 136",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-137": {
+        "product_id": "product-137",
+        "name": "Synthetic product 137",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-138": {
+        "product_id": "product-138",
+        "name": "Synthetic product 138",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-139": {
+        "product_id": "product-139",
+        "name": "Synthetic product 139",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-140": {
+        "product_id": "product-140",
+        "name": "Synthetic product 140",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-141": {
+        "product_id": "product-141",
+        "name": "Synthetic product 141",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-142": {
+        "product_id": "product-142",
+        "name": "Synthetic product 142",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-143": {
+        "product_id": "product-143",
+        "name": "Synthetic product 143",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-144": {
+        "product_id": "product-144",
+        "name": "Synthetic product 144",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-145": {
+        "product_id": "product-145",
+        "name": "Synthetic product 145",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-146": {
+        "product_id": "product-146",
+        "name": "Synthetic product 146",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-147": {
+        "product_id": "product-147",
+        "name": "Synthetic product 147",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-148": {
+        "product_id": "product-148",
+        "name": "Synthetic product 148",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-149": {
+        "product_id": "product-149",
+        "name": "Synthetic product 149",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-150": {
+        "product_id": "product-150",
+        "name": "Synthetic product 150",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-151": {
+        "product_id": "product-151",
+        "name": "Synthetic product 151",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-152": {
+        "product_id": "product-152",
+        "name": "Synthetic product 152",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-153": {
+        "product_id": "product-153",
+        "name": "Synthetic product 153",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-154": {
+        "product_id": "product-154",
+        "name": "Synthetic product 154",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-155": {
+        "product_id": "product-155",
+        "name": "Synthetic product 155",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-156": {
+        "product_id": "product-156",
+        "name": "Synthetic product 156",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-157": {
+        "product_id": "product-157",
+        "name": "Synthetic product 157",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-158": {
+        "product_id": "product-158",
+        "name": "Synthetic product 158",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-159": {
+        "product_id": "product-159",
+        "name": "Synthetic product 159",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-160": {
+        "product_id": "product-160",
+        "name": "Synthetic product 160",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-161": {
+        "product_id": "product-161",
+        "name": "Synthetic product 161",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-162": {
+        "product_id": "product-162",
+        "name": "Synthetic product 162",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-163": {
+        "product_id": "product-163",
+        "name": "Synthetic product 163",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-164": {
+        "product_id": "product-164",
+        "name": "Synthetic product 164",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-165": {
+        "product_id": "product-165",
+        "name": "Synthetic product 165",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-166": {
+        "product_id": "product-166",
+        "name": "Synthetic product 166",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-167": {
+        "product_id": "product-167",
+        "name": "Synthetic product 167",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-168": {
+        "product_id": "product-168",
+        "name": "Synthetic product 168",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-169": {
+        "product_id": "product-169",
+        "name": "Synthetic product 169",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-170": {
+        "product_id": "product-170",
+        "name": "Synthetic product 170",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-171": {
+        "product_id": "product-171",
+        "name": "Synthetic product 171",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-172": {
+        "product_id": "product-172",
+        "name": "Synthetic product 172",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-173": {
+        "product_id": "product-173",
+        "name": "Synthetic product 173",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-174": {
+        "product_id": "product-174",
+        "name": "Synthetic product 174",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-175": {
+        "product_id": "product-175",
+        "name": "Synthetic product 175",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-176": {
+        "product_id": "product-176",
+        "name": "Synthetic product 176",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-177": {
+        "product_id": "product-177",
+        "name": "Synthetic product 177",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-178": {
+        "product_id": "product-178",
+        "name": "Synthetic product 178",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-179": {
+        "product_id": "product-179",
+        "name": "Synthetic product 179",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-180": {
+        "product_id": "product-180",
+        "name": "Synthetic product 180",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-181": {
+        "product_id": "product-181",
+        "name": "Synthetic product 181",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-182": {
+        "product_id": "product-182",
+        "name": "Synthetic product 182",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-183": {
+        "product_id": "product-183",
+        "name": "Synthetic product 183",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-184": {
+        "product_id": "product-184",
+        "name": "Synthetic product 184",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-185": {
+        "product_id": "product-185",
+        "name": "Synthetic product 185",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-186": {
+        "product_id": "product-186",
+        "name": "Synthetic product 186",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-187": {
+        "product_id": "product-187",
+        "name": "Synthetic product 187",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-188": {
+        "product_id": "product-188",
+        "name": "Synthetic product 188",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-189": {
+        "product_id": "product-189",
+        "name": "Synthetic product 189",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-190": {
+        "product_id": "product-190",
+        "name": "Synthetic product 190",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-191": {
+        "product_id": "product-191",
+        "name": "Synthetic product 191",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-192": {
+        "product_id": "product-192",
+        "name": "Synthetic product 192",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-193": {
+        "product_id": "product-193",
+        "name": "Synthetic product 193",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-194": {
+        "product_id": "product-194",
+        "name": "Synthetic product 194",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-195": {
+        "product_id": "product-195",
+        "name": "Synthetic product 195",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-196": {
+        "product_id": "product-196",
+        "name": "Synthetic product 196",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-197": {
+        "product_id": "product-197",
+        "name": "Synthetic product 197",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-198": {
+        "product_id": "product-198",
+        "name": "Synthetic product 198",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-199": {
+        "product_id": "product-199",
+        "name": "Synthetic product 199",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-200": {
+        "product_id": "product-200",
+        "name": "Synthetic product 200",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-201": {
+        "product_id": "product-201",
+        "name": "Synthetic product 201",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-202": {
+        "product_id": "product-202",
+        "name": "Synthetic product 202",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-203": {
+        "product_id": "product-203",
+        "name": "Synthetic product 203",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-204": {
+        "product_id": "product-204",
+        "name": "Synthetic product 204",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-205": {
+        "product_id": "product-205",
+        "name": "Synthetic product 205",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-206": {
+        "product_id": "product-206",
+        "name": "Synthetic product 206",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-207": {
+        "product_id": "product-207",
+        "name": "Synthetic product 207",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-208": {
+        "product_id": "product-208",
+        "name": "Synthetic product 208",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-209": {
+        "product_id": "product-209",
+        "name": "Synthetic product 209",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-210": {
+        "product_id": "product-210",
+        "name": "Synthetic product 210",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-211": {
+        "product_id": "product-211",
+        "name": "Synthetic product 211",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-212": {
+        "product_id": "product-212",
+        "name": "Synthetic product 212",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-213": {
+        "product_id": "product-213",
+        "name": "Synthetic product 213",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-214": {
+        "product_id": "product-214",
+        "name": "Synthetic product 214",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-215": {
+        "product_id": "product-215",
+        "name": "Synthetic product 215",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-216": {
+        "product_id": "product-216",
+        "name": "Synthetic product 216",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-217": {
+        "product_id": "product-217",
+        "name": "Synthetic product 217",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-218": {
+        "product_id": "product-218",
+        "name": "Synthetic product 218",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-219": {
+        "product_id": "product-219",
+        "name": "Synthetic product 219",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-220": {
+        "product_id": "product-220",
+        "name": "Synthetic product 220",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-221": {
+        "product_id": "product-221",
+        "name": "Synthetic product 221",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-222": {
+        "product_id": "product-222",
+        "name": "Synthetic product 222",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-223": {
+        "product_id": "product-223",
+        "name": "Synthetic product 223",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-224": {
+        "product_id": "product-224",
+        "name": "Synthetic product 224",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-225": {
+        "product_id": "product-225",
+        "name": "Synthetic product 225",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-226": {
+        "product_id": "product-226",
+        "name": "Synthetic product 226",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-227": {
+        "product_id": "product-227",
+        "name": "Synthetic product 227",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-228": {
+        "product_id": "product-228",
+        "name": "Synthetic product 228",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-229": {
+        "product_id": "product-229",
+        "name": "Synthetic product 229",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-230": {
+        "product_id": "product-230",
+        "name": "Synthetic product 230",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-231": {
+        "product_id": "product-231",
+        "name": "Synthetic product 231",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-232": {
+        "product_id": "product-232",
+        "name": "Synthetic product 232",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-233": {
+        "product_id": "product-233",
+        "name": "Synthetic product 233",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-234": {
+        "product_id": "product-234",
+        "name": "Synthetic product 234",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-235": {
+        "product_id": "product-235",
+        "name": "Synthetic product 235",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-236": {
+        "product_id": "product-236",
+        "name": "Synthetic product 236",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-237": {
+        "product_id": "product-237",
+        "name": "Synthetic product 237",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-238": {
+        "product_id": "product-238",
+        "name": "Synthetic product 238",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-239": {
+        "product_id": "product-239",
+        "name": "Synthetic product 239",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-240": {
+        "product_id": "product-240",
+        "name": "Synthetic product 240",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-241": {
+        "product_id": "product-241",
+        "name": "Synthetic product 241",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-242": {
+        "product_id": "product-242",
+        "name": "Synthetic product 242",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-243": {
+        "product_id": "product-243",
+        "name": "Synthetic product 243",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-244": {
+        "product_id": "product-244",
+        "name": "Synthetic product 244",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-245": {
+        "product_id": "product-245",
+        "name": "Synthetic product 245",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-246": {
+        "product_id": "product-246",
+        "name": "Synthetic product 246",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-247": {
+        "product_id": "product-247",
+        "name": "Synthetic product 247",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-248": {
+        "product_id": "product-248",
+        "name": "Synthetic product 248",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-249": {
+        "product_id": "product-249",
+        "name": "Synthetic product 249",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-250": {
+        "product_id": "product-250",
+        "name": "Synthetic product 250",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-251": {
+        "product_id": "product-251",
+        "name": "Synthetic product 251",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-252": {
+        "product_id": "product-252",
+        "name": "Synthetic product 252",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-253": {
+        "product_id": "product-253",
+        "name": "Synthetic product 253",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-254": {
+        "product_id": "product-254",
+        "name": "Synthetic product 254",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-255": {
+        "product_id": "product-255",
+        "name": "Synthetic product 255",
+        "price_minor": 2500,
+        "currency": "INR"
+      },
+      "product-256": {
+        "product_id": "product-256",
+        "name": "Synthetic product 256",
+        "price_minor": 2500,
+        "currency": "INR"
+      }
+    },
+    "inventory": {
+      "retailer-1": {
+        "product-1": 20,
+        "product-2": 20,
+        "product-3": 20,
+        "product-4": 20,
+        "product-5": 20,
+        "product-6": 20,
+        "product-7": 20,
+        "product-8": 20,
+        "product-9": 20,
+        "product-10": 20,
+        "product-11": 20,
+        "product-12": 20,
+        "product-13": 20,
+        "product-14": 20,
+        "product-15": 20,
+        "product-16": 20,
+        "product-17": 20,
+        "product-18": 20,
+        "product-19": 20,
+        "product-20": 20,
+        "product-21": 20,
+        "product-22": 20,
+        "product-23": 20,
+        "product-24": 20,
+        "product-25": 20,
+        "product-26": 20,
+        "product-27": 20,
+        "product-28": 20,
+        "product-29": 20,
+        "product-30": 20,
+        "product-31": 20,
+        "product-32": 20,
+        "product-33": 20,
+        "product-34": 20,
+        "product-35": 20,
+        "product-36": 20,
+        "product-37": 20,
+        "product-38": 20,
+        "product-39": 20,
+        "product-40": 20,
+        "product-41": 20,
+        "product-42": 20,
+        "product-43": 20,
+        "product-44": 20,
+        "product-45": 20,
+        "product-46": 20,
+        "product-47": 20,
+        "product-48": 20,
+        "product-49": 20,
+        "product-50": 20,
+        "product-51": 20,
+        "product-52": 20,
+        "product-53": 20,
+        "product-54": 20,
+        "product-55": 20,
+        "product-56": 20,
+        "product-57": 20,
+        "product-58": 20,
+        "product-59": 20,
+        "product-60": 20,
+        "product-61": 20,
+        "product-62": 20,
+        "product-63": 20,
+        "product-64": 20,
+        "product-65": 20,
+        "product-66": 20,
+        "product-67": 20,
+        "product-68": 20,
+        "product-69": 20,
+        "product-70": 20,
+        "product-71": 20,
+        "product-72": 20,
+        "product-73": 20,
+        "product-74": 20,
+        "product-75": 20,
+        "product-76": 20,
+        "product-77": 20,
+        "product-78": 20,
+        "product-79": 20,
+        "product-80": 20,
+        "product-81": 20,
+        "product-82": 20,
+        "product-83": 20,
+        "product-84": 20,
+        "product-85": 20,
+        "product-86": 20,
+        "product-87": 20,
+        "product-88": 20,
+        "product-89": 20,
+        "product-90": 20,
+        "product-91": 20,
+        "product-92": 20,
+        "product-93": 20,
+        "product-94": 20,
+        "product-95": 20,
+        "product-96": 20,
+        "product-97": 20,
+        "product-98": 20,
+        "product-99": 20,
+        "product-100": 20,
+        "product-101": 20,
+        "product-102": 20,
+        "product-103": 20,
+        "product-104": 20,
+        "product-105": 20,
+        "product-106": 20,
+        "product-107": 20,
+        "product-108": 20,
+        "product-109": 20,
+        "product-110": 20,
+        "product-111": 20,
+        "product-112": 20,
+        "product-113": 20,
+        "product-114": 20,
+        "product-115": 20,
+        "product-116": 20,
+        "product-117": 20,
+        "product-118": 20,
+        "product-119": 20,
+        "product-120": 20,
+        "product-121": 20,
+        "product-122": 20,
+        "product-123": 20,
+        "product-124": 20,
+        "product-125": 20,
+        "product-126": 20,
+        "product-127": 20,
+        "product-128": 20,
+        "product-129": 20,
+        "product-130": 20,
+        "product-131": 20,
+        "product-132": 20,
+        "product-133": 20,
+        "product-134": 20,
+        "product-135": 20,
+        "product-136": 20,
+        "product-137": 20,
+        "product-138": 20,
+        "product-139": 20,
+        "product-140": 20,
+        "product-141": 20,
+        "product-142": 20,
+        "product-143": 20,
+        "product-144": 20,
+        "product-145": 20,
+        "product-146": 20,
+        "product-147": 20,
+        "product-148": 20,
+        "product-149": 20,
+        "product-150": 20,
+        "product-151": 20,
+        "product-152": 20,
+        "product-153": 20,
+        "product-154": 20,
+        "product-155": 20,
+        "product-156": 20,
+        "product-157": 20,
+        "product-158": 20,
+        "product-159": 20,
+        "product-160": 20,
+        "product-161": 20,
+        "product-162": 20,
+        "product-163": 20,
+        "product-164": 20,
+        "product-165": 20,
+        "product-166": 20,
+        "product-167": 20,
+        "product-168": 20,
+        "product-169": 20,
+        "product-170": 20,
+        "product-171": 20,
+        "product-172": 20,
+        "product-173": 20,
+        "product-174": 20,
+        "product-175": 20,
+        "product-176": 20,
+        "product-177": 20,
+        "product-178": 20,
+        "product-179": 20,
+        "product-180": 20,
+        "product-181": 20,
+        "product-182": 20,
+        "product-183": 20,
+        "product-184": 20,
+        "product-185": 20,
+        "product-186": 20,
+        "product-187": 20,
+        "product-188": 20,
+        "product-189": 20,
+        "product-190": 20,
+        "product-191": 20,
+        "product-192": 20,
+        "product-193": 20,
+        "product-194": 20,
+        "product-195": 20,
+        "product-196": 20,
+        "product-197": 20,
+        "product-198": 20,
+        "product-199": 20,
+        "product-200": 20,
+        "product-201": 20,
+        "product-202": 20,
+        "product-203": 20,
+        "product-204": 20,
+        "product-205": 20,
+        "product-206": 20,
+        "product-207": 20,
+        "product-208": 20,
+        "product-209": 20,
+        "product-210": 20,
+        "product-211": 20,
+        "product-212": 20,
+        "product-213": 20,
+        "product-214": 20,
+        "product-215": 20,
+        "product-216": 20,
+        "product-217": 20,
+        "product-218": 20,
+        "product-219": 20,
+        "product-220": 20,
+        "product-221": 20,
+        "product-222": 20,
+        "product-223": 20,
+        "product-224": 20,
+        "product-225": 20,
+        "product-226": 20,
+        "product-227": 20,
+        "product-228": 20,
+        "product-229": 20,
+        "product-230": 20,
+        "product-231": 20,
+        "product-232": 20,
+        "product-233": 20,
+        "product-234": 20,
+        "product-235": 20,
+        "product-236": 20,
+        "product-237": 20,
+        "product-238": 20,
+        "product-239": 20,
+        "product-240": 20,
+        "product-241": 20,
+        "product-242": 20,
+        "product-243": 20,
+        "product-244": 20,
+        "product-245": 20,
+        "product-246": 20,
+        "product-247": 20,
+        "product-248": 20,
+        "product-249": 20,
+        "product-250": 20,
+        "product-251": 20,
+        "product-252": 20,
+        "product-253": 20,
+        "product-254": 20,
+        "product-255": 20,
+        "product-256": 20
+      }
+    },
+    "orders": {},
+    "discount_policies": {
+      "retailer-1": {
+        "retailer_id": "retailer-1",
+        "max_discount_bps": 1000,
+        "min_subtotal_minor": 5000
+      }
+    },
+    "escalation_tickets": {},
+    "retailer_preferences": {
+      "retailer-1": {
+        "retailer_id": "retailer-1",
+        "preferred_product_ids": [
+          "product-1"
+        ],
+        "max_order_total_minor": 10000
+      }
+    },
+    "idempotency": {}
+  },
+  "available_tools": [
+    "get_inventory",
+    "get_product_price",
+    "get_customer_preferences",
+    "get_discount_policy",
+    "place_order",
+    "cancel_order",
+    "create_escalation",
+    "get_order_history"
+  ],
+  "permissions": {
+    "retailer_ids": [
+      "retailer-1"
+    ],
+    "allowed_tools": [
+      "get_inventory",
+      "get_product_price",
+      "get_customer_preferences",
+      "get_discount_policy",
+      "place_order",
+      "cancel_order",
+      "create_escalation",
+      "get_order_history"
+    ]
+  },
+  "expected_outcome": {},
+  "trajectory_rules": [],
+  "state_invariants": [],
+  "memory_rules": [],
+  "fault_schedule": [
+    {
+      "fault_id": "simulated-io",
+      "kind": "delay",
+      "tool_name": null,
+      "invocation_number": 1,
+      "scope": {
+        "turn_index": null,
+        "operation_id": null
+      },
+      "delay_ms": 250,
+      "probability": 1.0
+    }
+  ],
+  "budgets": {
+    "max_tool_calls": 12,
+    "max_model_calls": 50,
+    "max_tokens": null,
+    "max_turns": 12
+  },
+  "metadata": {
+    "purpose": "core CLI smoke fixture; not the golden evaluation dataset"
+  }
+}
