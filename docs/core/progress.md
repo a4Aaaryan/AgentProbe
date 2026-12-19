@@ -102,3 +102,9 @@
 - Sequential handoff inherits latest tested core, not the historical Stage 0.
 - Before commit: 67 native tests passed, 1 skipped; Ruff passed. Container and
   supporting-service results are recorded after CI completes.
+- CI run 50474396981 at 2e528cb6cffa9f1bd97f826cc44941095bd590ea passed all
+  nine jobs, including real authenticated Redis/PostgreSQL startup, health and
+  persistence after recreation. The checks found/fixed unreadable Redis ACLs
+  and default PostgreSQL loopback trust; host auth is now explicit SCRAM.
+- Final accounting regression keeps aggregate cost/usage unknown after a sent
+  request receives 429. Native suite: 68 passed, 1 skipped; Ruff passed.

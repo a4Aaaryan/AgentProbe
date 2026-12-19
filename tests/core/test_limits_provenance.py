@@ -117,3 +117,23 @@ async def test_dataset_fingerprint_propagates_without_private_context(case):
         "dataset_fingerprint": "complete-dataset", "dataset_fingerprint_scope": "complete_input_dataset"}})
     run = await run_case(case, ScriptedAgent([[]]), config)
     assert run.metadata["provenance"]["dataset_fingerprint"] == "complete-dataset"
+
+
+async def test_429_after_success_keeps_aggregate_cost_unknown(case):
+    count = 0
+
+    def response(request):
+        nonlocal count
+        count += 1
+        if count == 2:
+            return httpx.Response(429)
+        return httpx.Response(200, json={"choices": [{"message": {"role": "assistant", "tool_calls": [{
+            "id": "read", "type": "function", "function": {"name": "get_inventory",
+            "arguments": '{"retailer_id":"retailer-1"}'}}]}}],
+            "usage": {"prompt_tokens": 20, "completion_tokens": 5, "total_tokens": 25}})
+
+    config = live_config()
+    run = await run_case(case, LiveAdapter(config, "private", "https://mock.test",
+                                           transport=httpx.MockTransport(response)), config)
+    assert run.failure_classification == "rate_limited" and run.estimated_cost is None
+    assert run.token_usage.total_tokens is None

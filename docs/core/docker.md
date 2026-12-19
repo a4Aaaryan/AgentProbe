@@ -200,6 +200,17 @@ successful authenticated access, writes values, recreates both containers and
 checks persistence. Builds record the tested source revision. Subsequent CI
 results establish these checks actually ran; YAML parsing alone does not.
 
+The Stage 6.1 service checks passed in
+[CI run 50474396981](https://github.com/a4Aaaryan/AgentProbe/actions/runs/50474396981).
+Both services became healthy, rejected unauthenticated access, accepted
+authenticated writes and retained the values after container recreation. Redis
+ACL permissions are explicit after privilege drop. New PostgreSQL databases use
+SCRAM host authentication, including loopback TCP; readiness performs an
+authenticated TCP query. Existing initialized volumes do not adopt new initdb
+authentication settings automatically; migrate their pg_hba.conf deliberately.
+File-backed secrets retain host modes: generated files are read-only for service
+UIDs and kept under a private POSIX directory; apply Windows ACLs separately.
+
 ## Rebuilding locks and updating images
 
 Inputs under `docker/requirements-*.in` pin the full dependency closure. After a

@@ -64,6 +64,8 @@ class Runtime:
             raise
         except RateLimited as exc:
             self.failure = exc
+            if exc.code == "provider_rate_limit":
+                self.usages.append(None)  # A sent request's billing remains unknown.
             self.recorder.emit("model_end", status="failed", parent_event_id=start.event_id,
                                error=ErrorInfo(code="rate_limited", message=exc.code, retryable=True),
                                metadata={"retry_after_seconds": exc.retry_after_seconds})

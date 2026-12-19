@@ -12,7 +12,8 @@ def main():
         try:
             descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         except FileExistsError:
-            print(f"Local {name} file already exists; left unchanged.")
+            path.chmod(0o444)
+            print(f"Local {name} contents unchanged; mounted-file read permissions applied.")
             continue
         with os.fdopen(descriptor, "w", encoding="utf-8") as output:
             output.write(secrets.token_urlsafe(32) + "\n")
