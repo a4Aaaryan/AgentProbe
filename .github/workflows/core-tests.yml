@@ -56,6 +56,18 @@ jobs:
         run: python docker/verify.py
       - name: Real distributed queue, PostgreSQL and independent workers
         run: python docker/verify_distributed.py
+      - name: Real HTTP API, worker execution, dependency recovery and safe JSON logs
+        run: python docker/verify_api.py
+      - name: Save actual API evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-execution-evidence
+          if-no-files-found: ignore
+          path: |
+            runs/agentprobe-api-*/evidence.json
+            runs/agentprobe-api-*/actual-runs.jsonl
+            runs/agentprobe-api-*/operational.jsonl
       - name: Measured offline scalability experiments
         if: contains(github.event.head_commit.message, '[benchmark]') || inputs.run_benchmarks == true
         run: python docker/benchmark_distributed.py

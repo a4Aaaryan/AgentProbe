@@ -12,10 +12,12 @@ from psycopg.types.json import Jsonb
 
 from agentprobe.contracts import RunRecord
 from agentprobe.provenance import fingerprint
+from agentprobe.operational import event
 
 from .models import TaskSpec
 from .migrations import migrate
 from .recovery import RecoveryPolicy
+from .errors import BatchConflict, BatchNotFound
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS agentprobe_dist_schema (version INT PRIMARY KEY CHECK (version=1));
@@ -79,7 +81,7 @@ class PostgresStore:
                                      (batch_id, namespace, manifest))
             batch = await (await connection.execute("SELECT * FROM agentprobe_batches WHERE batch_id=%s FOR UPDATE", (batch_id,))).fetchone()
             if batch["namespace"] != namespace or batch["manifest_fingerprint"] != manifest:
-                raise ValueError("batch_id already belongs to a different submission; use a new batch_id")
+                raise BatchConflict("batch_id already belongs to a different submission; use a new batch_id")
             for task in tasks:
                 await connection.execute("""INSERT INTO agentprobe_tasks(task_id,batch_id,case_id,agent_config_id,
                     configuration_fingerprint,repetition_index,payload) VALUES (%s,%s,%s,%s,%s,%s,%s)
@@ -87,6 +89,7 @@ class PostgresStore:
                     task.base_config.agent_config_id, task.configuration_fingerprint,
                     task.repetition_index, Jsonb(task.model_dump(mode="json"))))
                 await connection.execute("INSERT INTO agentprobe_outbox(task_id) VALUES (%s) ON CONFLICT DO NOTHING", (task.task_id,))
+        event("batch_submitted", batch_id=batch_id, logical_tasks=len(tasks))
         return batch_id
 
     async def publish_pending(self, queue, *, batch_id=None, limit=None):
@@ -105,6 +108,7 @@ class PostgresStore:
                 # Consumers never rely on unique delivery for result correctness.
                 await connection.execute("UPDATE agentprobe_outbox SET published_at=clock_timestamp(),redis_message_id=%s WHERE task_id=%s",
                                          (message_id, row["task_id"]))
+            event("task_published", batch_id=batch_id, logical_task_id=row["task_id"])
             count += 1
         return count
 
@@ -136,7 +140,10 @@ class PostgresStore:
                 (worker_id, attempt_id, generation, self.policy.lease_seconds, self.policy.max_attempts, task_id))
             await connection.execute("INSERT INTO agentprobe_attempts(attempt_id,task_id,generation,worker_id) VALUES (%s,%s,%s,%s)",
                                      (attempt_id, task_id, generation, worker_id))
-            return "claimed", Claim(task, attempt_id, generation, worker_id)
+            claim = Claim(task, attempt_id, generation, worker_id)
+        event("task_acquired", batch_id=task.batch_id, logical_task_id=task_id, attempt_id=attempt_id,
+              worker_id=worker_id, generation=generation)
+        return "claimed", claim
 
     async def complete(self, claim, run: RunRecord):
         task = claim.task
@@ -157,6 +164,8 @@ class PostgresStore:
                 return False
             await connection.execute("UPDATE agentprobe_tasks SET state='completed',lease_until=NULL,updated_at=clock_timestamp() WHERE task_id=%s", (task.task_id,))
             await connection.execute("UPDATE agentprobe_attempts SET state='completed',finished_at=clock_timestamp() WHERE attempt_id=%s", (claim.attempt_id,))
+        event("result_persisted", batch_id=task.batch_id, logical_task_id=task.task_id,
+              attempt_id=claim.attempt_id, worker_id=claim.worker_id, execution_status=run.execution_status)
         return True
 
     async def _owns(self, connection, row, claim):
@@ -187,6 +196,12 @@ class PostgresStore:
         # Reset the outbox only for retryable work; terminal deliveries may be ACKed.
         if not exhausted:
             await connection.execute("UPDATE agentprobe_outbox SET published_at=NULL WHERE task_id=%s", (row["task_id"],))
+        fields = {"batch_id": row["batch_id"], "logical_task_id": row["task_id"],
+                  "attempt_id": str(row["active_attempt_id"]), "worker_id": row["owner"],
+                  "generation": row["generation"], "error_classification": code}
+        if code == "lease_expired":
+            event("lease_expired", **fields)
+        event("task_exhausted" if exhausted else "task_retry_scheduled", **fields)
         return exhausted
 
     async def fail(self, claim, *, code, evidence=None):
@@ -206,6 +221,8 @@ class PostgresStore:
                 (namespace, limit))).fetchall()
             for row in rows:
                 await self._expire(connection, row)
+                event("task_recovered", batch_id=row["batch_id"], logical_task_id=row["task_id"],
+                      attempt_id=str(row["active_attempt_id"]), worker_id=row["owner"], error_classification="lease_expired")
             return len(rows)
 
     async def reconcile(self, queue, limit=100):
@@ -224,6 +241,7 @@ class PostgresStore:
                 message_id = await queue.publish(row["task_id"])
                 await connection.execute("UPDATE agentprobe_outbox SET published_at=clock_timestamp(),redis_message_id=%s WHERE task_id=%s", (message_id, row["task_id"]))
                 count += 1
+                event("task_published", logical_task_id=row["task_id"])
         return {"recovered": recovered, "republished": count}
 
     async def terminal_ids(self, namespace, task_ids):
@@ -235,10 +253,11 @@ class PostgresStore:
                 AND t.task_id=ANY(%s) AND t.state IN ('completed','exhausted')""", (namespace, list(task_ids)))).fetchall()
             return {row["task_id"] for row in rows}
 
-    async def status(self, batch_id):
+    async def status(self, batch_id, *, namespace=None):
         async with await self.connect() as connection:
-            if not await (await connection.execute("SELECT batch_id FROM agentprobe_batches WHERE batch_id=%s", (batch_id,))).fetchone():
-                raise ValueError("unknown batch_id")
+            if not await (await connection.execute("""SELECT batch_id FROM agentprobe_batches
+                WHERE batch_id=%s AND (%s::text IS NULL OR namespace=%s)""", (batch_id, namespace, namespace))).fetchone():
+                raise BatchNotFound("unknown batch_id")
             states = await (await connection.execute("SELECT state,COUNT(*)::int AS count FROM agentprobe_tasks WHERE batch_id=%s GROUP BY state", (batch_id,))).fetchall()
             attempts = await (await connection.execute("SELECT COUNT(*)::int AS count FROM agentprobe_attempts a JOIN agentprobe_tasks t USING(task_id) WHERE t.batch_id=%s", (batch_id,))).fetchone()
             published = await (await connection.execute("SELECT COUNT(*)::int AS count FROM agentprobe_outbox o JOIN agentprobe_tasks t USING(task_id) WHERE t.batch_id=%s AND o.published_at IS NULL", (batch_id,))).fetchone()
@@ -251,6 +270,20 @@ class PostgresStore:
                 "terminal_tasks": terminal, "finished": terminal == sum(r["count"] for r in states),
                 "infrastructure_failed_attempts": failures["count"],
                 "committed_results": results["count"], "unpublished_tasks": published["count"]}
+
+    async def results_page(self, batch_id, namespace, *, limit=10, after=None):
+        """Bounded keyset page. While executing, refresh from the beginning for late results."""
+        if not 1 <= limit <= 20:
+            raise ValueError("invalid page size")
+        await self.status(batch_id, namespace=namespace)
+        async with await self.connect() as connection:
+            rows = await (await connection.execute("""SELECT r.task_id,r.body FROM agentprobe_results r
+                JOIN agentprobe_tasks t USING(task_id) WHERE t.batch_id=%s
+                AND (%s::text IS NULL OR r.task_id>%s) ORDER BY r.task_id LIMIT %s""",
+                (batch_id, after, after, limit + 1))).fetchall()
+        more = len(rows) > limit
+        page = rows[:limit]
+        return [RunRecord.model_validate(row["body"]) for row in page], page[-1]["task_id"] if more else None
 
     async def export_jsonl(self, batch_id, destination):
         await self.status(batch_id)  # Unknown batches are not silently exported empty.

@@ -1,0 +1,6 @@
+-r requirements-distributed.in
+click==8.5.1
+fastapi==0.168.3
+opentelemetry-api==1.46.2
+starlette==1.11.2
+uvicorn==0.58.0

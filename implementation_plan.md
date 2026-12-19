@@ -4,12 +4,11 @@ Owner: Account A. Working branch: `core`. The next account will continue
 sequentially from the latest tested commit; parallel development has ended.
 The Final Infrastructure Sprint brief supersedes older conflicting requirements.
 Complete two or three stages per user-authorized batch, then stop for review.
-Current batch: Stage 8 only, then stop. The Final Infrastructure Milestone brief
-is the latest authority. Stages 7B/7C passed independent review at fc60f3d.
-Status: Stage 8 completed at b209d9c; all ten jobs passed in CI 50495667547,
-including actual kind scaling, forced recovery, graceful drain and persistence.
-Final handoff/evidence committed separately. Stop here; minimal evaluation
-algorithms are the next milestone and have not been implemented in this batch.
+Current batch: Stage 8.1 only, then stop. The Stage 8.1 Final Infrastructure
+Implementation brief is the latest authority. Stage 8 passed independent review
+at 226c9b0. Status: optional local REST API, safe structured operational logging
+and focused/real-service verification are in progress. Architecture freezes after
+this milestone. Further implementation requires explicit user authorization.
 
 ## Collaboration and invariants
 
@@ -206,7 +205,35 @@ No Helm, AWS/EKS, Kafka, Prometheus/Grafana, pooling, performance tuning,
 FastAPI/microservices, paid distributed APIs or advanced autoscaling. Minimal
 evaluation algorithms are the next milestone; no production-readiness claim.
 
-## Final handoff
+## Stage 8.1 — final optional API and operational logging
+
+Implement four typed FastAPI endpoints under agentprobe/api: POST /batches (202,
+idempotent, conflict 409, invalid 422), GET /batches/{id} (authoritative lifecycle
+counts, unknown 404), bounded paginated committed RunRecords (including partial
+results), and readiness GET /health. Reuse frozen contracts, logical identity,
+PostgreSQL/Redis/outbox and the existing worker; no schema or workflow engine.
+Bound bytes, case/task counts, repetitions and page size. Accept inline cases,
+never server-side paths; reject paid/provider-backed work. Sanitize errors and
+bind localhost by default. FastAPI/Uvicorn stay optional, with generated Swagger.
+
+Use stdlib JSON operational logs to stdout, allowlisting correlation/event fields
+and excluding credentials, prompts, rules, payloads and exception text. Cover
+submission/publication/acquisition/execution/persistence/ACK, expiry/recovery,
+retry/exhaustion, worker lifecycle and API requests. No heartbeat/polling logs.
+Keep operational logs separate from RunRecord traces and preserve CLI defaults.
+
+Add focused API/logging tests and a real HTTP → Redis/PostgreSQL → worker demo,
+including progress, partial/final pagination, frozen model validation, duplicates
+and real dependency outages. Rerun native, Docker, distributed recovery and kind
+acceptance. Optional API Docker target/profile may reuse existing services; do
+not modify the proven Kubernetes worker deployment. No Kubernetes API deployment
+is needed. Update README (startup, Swagger, examples, lifecycle, logs, Docker,
+actual CI), summary and handoff. Commit/push independently on core, report real
+tests/limitations/failures and exact demo commands, then stop for understanding.
+No Java, AWS/EKS, Kafka, Helm, Prometheus/Grafana, pooling, tuning/autoscaling,
+additional services/auth frameworks/frontends, graders or golden datasets.
+
+## Final handoff requirements
 
 Report pushed stage SHAs, actual validation and benchmark results, example
 RunRecords, implemented features, limitations, contract requests and blockers.

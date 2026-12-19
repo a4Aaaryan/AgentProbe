@@ -44,7 +44,7 @@ def test_standalone_cli_does_not_import_optional_drivers():
 import builtins
 real = builtins.__import__
 def guarded(name, *args, **kwargs):
-    if name.split('.')[0] in {'redis', 'psycopg'}:
+    if name.split('.')[0] in {'redis', 'psycopg', 'fastapi', 'uvicorn'}:
         raise ImportError('optional driver blocked')
     return real(name, *args, **kwargs)
 builtins.__import__ = guarded

@@ -19,6 +19,7 @@ dashboard = ["streamlit>=1.39,<2"]
 ml = ["scikit-learn>=1.5,<2"]
 dev = ["pytest>=8,<10", "pytest-asyncio>=0.24,<2", "ruff>=0.8,<1", "jsonschema>=4.23,<5"]
 distributed = ["redis>=5,<7", "psycopg[binary]>=3.2,<4"]
+api = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "redis>=5,<7", "psycopg[binary]>=3.2,<4"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests/core"]

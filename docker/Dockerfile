@@ -63,4 +63,20 @@ FROM distributed AS benchmark
 COPY docker/benchmarks/ /app/benchmarks/
 ENTRYPOINT ["/opt/venv/bin/python", "/app/benchmarks/run.py"]
 
+FROM distributed AS api
+USER root
+COPY docker/requirements-api.txt /locks/requirements-api.txt
+RUN --mount=type=cache,target=/root/.cache/pip python -m pip install --require-hashes -r /locks/requirements-api.txt \
+    && python -m pip check
+USER 10001:10001
+ENTRYPOINT ["/opt/venv/bin/python", "-m", "agentprobe.api"]
+
+FROM distributed-test AS api-test
+USER root
+COPY docker/requirements-api.txt /locks/requirements-api.txt
+RUN --mount=type=cache,target=/root/.cache/pip python -m pip install --require-hashes -r /locks/requirements-api.txt \
+    && python -m pip check
+USER 10001:10001
+CMD ["-q", "-p", "no:cacheprovider", "tests/core/api", "tests/core/test_operational.py"]
+
 FROM runtime AS final

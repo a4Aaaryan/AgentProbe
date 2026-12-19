@@ -122,6 +122,7 @@ services:
       AGENTPROBE_POSTGRES_DB: agentprobe
       AGENTPROBE_POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
       AGENTPROBE_QUEUE_NAMESPACE: ${AGENTPROBE_QUEUE_NAMESPACE:-local}
+      AGENTPROBE_LOG_JSON: ${AGENTPROBE_LOG_JSON:-1}
       AGENTPROBE_DIST_LEASE_SECONDS: ${AGENTPROBE_DIST_LEASE_SECONDS:-30}
       AGENTPROBE_DIST_HEARTBEAT_SECONDS: ${AGENTPROBE_DIST_HEARTBEAT_SECONDS:-8}
       AGENTPROBE_DIST_MAX_ATTEMPTS: ${AGENTPROBE_DIST_MAX_ATTEMPTS:-3}
@@ -138,6 +139,51 @@ services:
     mem_limit: ${AGENTPROBE_WORKER_MEMORY:-512m}
     pids_limit: 128
     stop_grace_period: ${AGENTPROBE_STOP_GRACE:-75s}
+    restart: "no"
+
+  api:
+    profiles: [api]
+    image: agentprobe:api
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: api
+      args:
+        SOURCE_REVISION: ${AGENTPROBE_SOURCE_REVISION:-unknown}
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+    secrets:
+      - redis_password
+      - postgres_password
+    environment:
+      AGENTPROBE_REDIS_HOST: redis
+      AGENTPROBE_REDIS_PASSWORD_FILE: /run/secrets/redis_password
+      AGENTPROBE_POSTGRES_HOST: postgres
+      AGENTPROBE_POSTGRES_USER: agentprobe
+      AGENTPROBE_POSTGRES_DB: agentprobe
+      AGENTPROBE_POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      AGENTPROBE_QUEUE_NAMESPACE: ${AGENTPROBE_QUEUE_NAMESPACE:-local}
+    command: [--host, 0.0.0.0, --port, "8000"]
+    ports:
+      - "127.0.0.1:${AGENTPROBE_API_PORT:-8000}:8000"
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=6)"]
+      interval: 15s
+      timeout: 8s
+      retries: 5
+      start_period: 10s
+    cpus: "0.5"
+    mem_limit: 512m
+    stop_grace_period: 15s
     restart: "no"
 
 volumes:

@@ -15,6 +15,8 @@ app = typer.Typer(no_args_is_help=True, help="Offline Redis/PostgreSQL tasks and
 
 
 def perform(operation):
+    from agentprobe.operational import configure_from_env
+    configure_from_env()
     try:
         # Psycopg async IO needs a selector loop on Windows, not Proactor.
         with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
